@@ -511,7 +511,7 @@ PO_FadeWait:
 	jmp	(WaitForVBlank).l
 
 ; New Game: the settings start at PO_Defaults. It is zero in the ROM; the port
-; writes the player's own choice there when it loads it (psii/patch.c).
+; writes the player's own choice there when it loads it (climatrol/patch.c).
 PO_NewGame:
 	move.b	(PO_Defaults).l, (OPT_BATTLE).w
 	move.b	(PO_Defaults+1).l, (OPT_MESSAGE).w
