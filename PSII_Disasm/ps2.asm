@@ -665,7 +665,11 @@ loc_796:
 	
 	
 loc_8D4:
+	if bestiary
+	jsr	(BS_Met).l
+	else
 	lea	(EnemyData).l, a1
+	endif
 	subq.w	#1, d0			; subtract 1 from ID to start from 0
 	lsl.w	#6, d0
 	adda.w	d0, a1
@@ -4029,8 +4033,12 @@ loc_29A4:
 	beq.s	+
 	lea	(enemy_data_buffer+$14).w, a1
 +
+	if bestiary
+	jsr	(BS_Killed).l
+	else
 	subq.w	#1, (a1)
 	move.w	#0, (a0)
+	endif
 	move.w	#4, $22(a0)
 	andi.w	#$E0, (a3)
 	move.b	#SXFID_EnemyKilled, (sound_queue).w
@@ -20350,8 +20358,12 @@ loc_D4D6:
 	move.w	#$1308, (script_id).w
 	move.w	$FFFFDEBC.w, d5
 	bsr.w	SaveData
+	if bestiary
+	jmp	(BS_Erased).l
+	else
 	addq.w	#1, (event_routine).w
 	rts
+	endif
 loc_D4EA:
 	subi.w	#$E, (event_routine).w
 	move.w	#$8002, d1
@@ -20438,7 +20450,11 @@ SaveData:
 	move.w	d5, d0
 	addq.w	#4, d0
 +
+	if bestiary
+	jsr	(BS_Save).l
+	else
 	lea	($200001).l, a0
+	endif
 	lsl.w	#8, d0
 	lsl.w	#3, d0
 	adda.w	d0, a0
@@ -20573,7 +20589,11 @@ loc_D716:
 	rts
 	
 LoadSavedData:
+	if bestiary
+	jsr	(BS_Load).l
+	else
 	lea	($200001).l, a0
+	endif
 	lsl.w	#8, d0
 	lsl.w	#3, d0
 	adda.w	d0, a0
@@ -23849,7 +23869,7 @@ Win_PlayerMenu:
 	subq.w	#1, d1
 	bne.s	+
 	if battle_macros
-	move.w	#4+field_save, d0			; Items, Techniques, Status, Equip, Macro, Save
+	move.w	#4+field_save+bestiary, d0			; Items, Techniques, Status, Equip, Macro, Save
 	elseif party_menu_ps4
 	move.w	#3, d0
 	else

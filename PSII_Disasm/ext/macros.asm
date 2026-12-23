@@ -339,6 +339,13 @@ BM_Retreat:
 ; ---------------------------------------------------------------------------
 MAC_MenuEntry:
 	move.w	($FFFFDE80).w, d0
+	if bestiary
+	cmpi.w	#6, d0			; the seventh, Bestiary (ext/bestiary.asm)
+	bne.s	+
+	addq.l	#4, sp
+	jmp	(BS_MenuEntry).l
++
+	endif
 	if field_save
 	cmpi.w	#5, d0			; the sixth, Save (ext/fieldsave.asm)
 	bne.s	MAC_NotSave
@@ -716,6 +723,9 @@ MAC_SlotAddr:
 ; A new game (in place of the copy of the copyright string to $C6A0): its first
 ; 32 bytes, then no macros.
 MAC_NewGame:
+	if bestiary
+	move.w	#0, (BSP_NEW).l
+	endif
 	lea	(CopyrightString).l, a0
 	lea	($FFFFC6A0).w, a1
 	moveq	#32/4-1, d0

@@ -6131,6 +6131,14 @@
     }
    ]
   },
+  "bestiary": {
+   "note": "the field menu's seventh entry (bestiary; ext/bestiary.asm), a run in PM_MenuArt",
+   "start": "PM_MenuArt", "end": "PM_MesetaLayout", "charset": "script", "file": "ext/partymenu.asm",
+   "static_art": {"label": "PM_MenuArt", "width": 9, "option": "bestiary"},
+   "runs": [
+    {"id": "bestiary#000", "label": "PM_MenuArt", "rows": [13], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Bestiary"}
+   ]
+  },
   "fieldsave": {
       "note": "the field menu's sixth entry (field_save; ext/fieldsave.asm), a run in PM_MenuArt",
       "start": "PM_MenuArt",

@@ -169,6 +169,11 @@ player_options = 1
 ; back where it stood. Needs battle_macros.
 field_save = 1
 
+; A Bestiary entry in the field menu, below Save: the enemies met, their stats
+; and how many were defeated (ext/bestiary.asm). The port keeps the counts
+; beside the save. Needs field_save and battle_macros.
+bestiary = 1
+
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but
 ; its script and name changes, reproduced from its IPS against Rev A.

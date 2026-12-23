@@ -235,13 +235,19 @@ PO_SetOnOff:
 
 ; loc_F96C: an item's name (as WT_LoopA3: a3 = its record, a1 = the art, d3 =
 ; the row). In a character's inventory (a2 = the item's byte, past the record's
-; count at $27) equipment that character can wear is a yellow run.
+; count at $27) equipment that character can wear and has not got on is a yellow
+; run; in the weapon and armor shops' list, equipment that would raise the
+; shop's stat for someone in the party (an up mark in "Can equip").
 PO_ItemName:
 	tst.w	d3
 	beq.w	PO_ItemPlain		; the row above the letters holds no run
 	btst	#PO_GEAR_OFF, (PO_RATE).w
 	bne.w	PO_ItemPlain
 	movem.l	d0/d3, -(sp)
+	move.w	a1, d0			; the store's list (its art)?
+	subi.w	#(window_art_buffer+WinArt_StoreInventory-DynamicWindowsStart)&$FFFF, d0
+	cmpi.w	#WinArt_ProfileCharList-WinArt_StoreInventory, d0
+	bcs.s	PO_ItemStore
 	move.l	a2, d0
 	subi.w	#character_data_buffer&$FFFF, d0
 	cmpi.w	#8*$40, d0
@@ -250,11 +256,14 @@ PO_ItemName:
 	andi.w	#$3F, d0
 	cmpi.w	#$28, d0
 	bcs.s	+			; not the inventory
+	tst.b	(a2)
+	bmi.s	+			; equipped
 	lsr.w	#6, d3			; the character
 	moveq	#$7F, d0
 	and.b	(a2), d0
 	jsr	(SH_CanEquip).l
 	beq.s	+
+PO_ItemYellow:
 	movem.l	(sp)+, d0/d3
 	movem.l	d0/d3-d7/a0, -(sp)
 	movea.l	a3, a0
@@ -268,6 +277,37 @@ PO_ItemName:
 	movem.l	(sp)+, d0/d3
 PO_ItemPlain:
 	jmp	(WT_LoopA3).l
+
+; The store's list: a3 = the item's record.
+PO_ItemStore:
+	cmpi.b	#ScreenID_Building, (game_screen).w
+	bne.s	PO_ItemStorePlain
+	cmpi.w	#SH_WEAPONS, (building_index).w
+	beq.s	+
+	cmpi.w	#SH_ARMOR, (building_index).w
+	bne.s	PO_ItemStorePlain
++
+	movem.l	d1-d7/a0-a6, -(sp)
+	move.l	a3, d0
+	sub.l	#InventoryData, d0
+	lsr.l	#4, d0			; the item
+	lea	(party_member_id).w, a0
+	move.w	(party_members_num).w, d7
+	andi.w	#3, d7
+-
+	move.w	(a0)+, d3
+	andi.w	#7, d3
+	jsr	(SH_Mark).l		; d2 = 2: an upgrade
+	cmpi.w	#2, d2
+	beq.s	+
+	dbf	d7, -
+	movem.l	(sp)+, d1-d7/a0-a6
+PO_ItemStorePlain:
+	movem.l	(sp)+, d0/d3
+	bra.s	PO_ItemPlain
++
+	movem.l	(sp)+, d1-d7/a0-a6
+	bra.s	PO_ItemYellow
 
 ; The step's encounter roll (search_encounter_fix lands here, then in
 ; SearchEncounter_Continue: the stock counter and roll). The rate is applied to

@@ -101,6 +101,9 @@ BattleBox_Record:
 	if battle_macros
 	jsr	(MAC_Record).l
 	endif
+	if bestiary
+	jsr	(BS_Record).l
+	endif
 	rts
 
 	if battle_name_panes

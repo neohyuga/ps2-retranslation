@@ -192,6 +192,10 @@ PMR_lookup:
 ; done here; the table entry is reached by an rts so that every register
 ; arrives as stock.
 PM_Dispatch:
+	if bestiary
+	cmpi.w	#BS_ID_LIST, d0	; the bestiary's windows (ext/bestiary.asm)
+	bcc.w	BS_Window
+	endif
 	if battle_macros
 	cmpi.w	#MAC_ID_FIRST, d0	; the battle menu and the macros' windows (ext/macros.asm)
 	bcc.w	MAC_Window
@@ -1474,7 +1478,7 @@ PM_StatusEntry:
 PM_MenuLayout:				; size bytes: width + 1, height - 1
 	dc.b	$40, $82
 	dc.l	PM_MenuArt
-	dc.b	PM_MENU_W+1, $09+2*battle_macros+2*field_save	; (fifth: Macro, sixth: Save)
+	dc.b	PM_MENU_W+1, $09+2*battle_macros+2*field_save+2*bestiary	; (fifth: Macro, sixth: Save)
 PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
 	dc.w	$4000|(25<<7)|(1*2)
 	dc.l	(window_art_buffer&$FFFFFF)+WinArt_Meseta-DynamicWindowsStart
@@ -1486,7 +1490,7 @@ PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
 PM_MENU_W	= 2+7
 PM_MenuArt:				; $26 the blank tile
 	border PM_MENU_W, $B9
-	rept	4+battle_macros+field_save
+	rept	4+battle_macros+field_save+bestiary
 	dc.b	$B4, $B5
 	rept	PM_MENU_W-2
 	dc.b	$26
