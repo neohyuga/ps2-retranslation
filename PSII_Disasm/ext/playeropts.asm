@@ -12,11 +12,14 @@
 ; Meseta multiplier - 1 in its low four (1x to 10x). While it is zero, both are
 ; the old Rewards value, so those saves keep it; setting either moves both here
 ; and clears bits 4-5.
+; PO_RATE ($C7E0) is the Encounters setting. Bits 0-2: 0 is 100%, 1 200%,
+; 2 0%, 3 25%, 4 50% (anything else reads as 100%). Bits 6-7 count the steps
+; for 25% and 50%.
 ; Each hook in ps2.asm is the size of the instruction it replaces.
 ; =============================================================================
 	if player_options
-	if (fast_walking==0)|(centered_camera==0)|(fast_battles==0)|(field_options==0)|(battle_macros==0)
-	error "player_options needs fast_walking, centered_camera, fast_battles, field_options and battle_macros"
+	if (fast_walking==0)|(centered_camera==0)|(fast_battles==0)|(field_options==0)|(battle_macros==0)|(search_encounter_fix==0)
+	error "player_options needs fast_walking, centered_camera, fast_battles, field_options, battle_macros and search_encounter_fix"
 	endif
 	if double_rewards
 	error "player_options replaces double_rewards: set it to 0"
@@ -33,6 +36,7 @@ PO_Rows:
 	dc.b	2, 0, 2, 0, 0, 0, 0, 0		; Hit Flashes: 1 3
 	dc.b	10, $FE, 0, 0, 0, 0, 0, 0	; EXP: 1x to 10x, one value shown
 	dc.b	10, $FE, 0, 0, 0, 0, 0, 0	; Meseta
+	dc.b	5, $FE, 0, 0, 0, 0, 0, 0	; Encounters: 0% to 200%, one value shown
 
 ; d4 = the setting: draw its value.
 PO_DrawSetting:
@@ -48,10 +52,14 @@ PO_DrawSetting:
 	bra.w	OPT_DrawRow
 +
 	movem.l	(sp)+, d0/a0
+	cmpi.w	#8, d4
+	beq.w	PO_DrawRate
 	bra.w	PO_DrawMult
 
 ; d4 = a setting from 3 up: d0 = its value, the choice's index in the window.
 PO_Get:
+	cmpi.w	#8, d4
+	beq.w	PO_GetRate
 	cmpi.w	#6, d4
 	bcc.s	PO_GetMult
 	moveq	#0, d0
@@ -117,6 +125,8 @@ PO_SetFlash:
 
 ; d4 = a setting from 3 up, d0 = its new value.
 PO_Set:
+	cmpi.w	#8, d4
+	beq.w	PO_SetRate
 	cmpi.w	#3, d4
 	bne.s	+++
 	tst.w	d0
@@ -165,12 +175,114 @@ PO_Set:
 	movem.w	(sp)+, d0-d1
 	rts
 
+; ---------------------------------------------------------------------------
+; Encounters. d0 = the choice, 0-4: 0%, 25%, 50%, 100%, 200%.
+; ---------------------------------------------------------------------------
+PO_GetRate:
+	moveq	#7, d0
+	and.b	(PO_RATE).w, d0
+	cmpi.w	#4, d0
+	bls.s	+
+	moveq	#0, d0
++
+	move.b	PO_RateChoice(pc,d0.w), d0
+	rts
+PO_RateChoice:				; the saved value's choice
+	dc.b	3, 4, 0, 1, 2
+PO_RateValue:				; the choice's saved value
+	dc.b	2, 3, 4, 0, 1
+	even
+
+PO_SetRate:
+	move.b	PO_RateValue(pc,d0.w), (PO_RATE).w
+	rts
+
+; The step's encounter roll (search_encounter_fix lands here, then in
+; SearchEncounter_Continue: the stock counter and roll). The rate is applied to
+; the number of rolls, not to their odds: the odds climb with the counter, so
+; doubling them would give only about 1.4 times the battles. 200% rolls twice
+; a step; 50% and 25% on every second and fourth step; 0% never.
+PO_Encounter:
+	bsr.s	PO_GetRate
+	cmpi.w	#3, d0
+	beq.s	PO_Roll			; 100%
+	bhi.s	PO_RollTwice
+	tst.w	d0
+	beq.s	PO_NoRoll		; 0%
+	addi.b	#$40, (PO_RATE).w	; the step count, bits 6-7
+	moveq	#$40, d1		; 50%: bit 6
+	cmpi.w	#2, d0
+	beq.s	+
+	moveq	#-$40, d1		; 25%: both
++
+	and.b	(PO_RATE).w, d1
+	bne.s	PO_NoRoll
+PO_Roll:
+	jmp	(SearchEncounter_Continue).l
+PO_RollTwice:
+	jsr	(SearchEncounter_Continue).l
+	cmpi.b	#ScreenID_Battle, (game_screen).w
+	bne.s	PO_Roll
+PO_NoRoll:
+	rts
+
+; d4 = 8: the rate in yellow, "0%" to "200%", at the first choice.
+PO_DrawRate:
+	movem.l	d0-d5/a0/a2-a3, -(sp)
+	bsr.s	PO_GetRate
+	lsl.w	#2, d0
+	lea	-8(sp), sp		; the four cells
+	move.l	PO_RateCells(pc,d0.w), d0
+	moveq	#0, d3
+-
+	rol.l	#8, d0
+	moveq	#0, d1
+	move.b	d0, d1
+	move.w	#$8500|$26, d2		; blank
+	cmpi.b	#$FF, d1
+	beq.s	+
+	move.w	#$8000|OPT_TILE, d2
+	add.w	d1, d2
++
+	move.w	d3, d1
+	add.w	d1, d1
+	move.w	d2, (sp,d1.w)
+	addq.w	#1, d3
+	cmpi.w	#4, d3
+	bcs.s	-
+	moveq	#4, d5
+	bra.s	PO_DrawCells
+PO_RateCells:				; glyphs: 0-9 digits, 11 the %, $FF blank
+	dc.b	0, 11, $FF, $FF
+	dc.b	2, 5, 11, $FF
+	dc.b	5, 0, 11, $FF
+	dc.b	1, 0, 0, 11
+	dc.b	2, 0, 0, 11
+
 ; d4 = 6 or 7: the multiplier in yellow, "4x" or "10x", at the first choice.
 PO_DrawMult:
 	movem.l	d0-d5/a0/a2-a3, -(sp)
 	bsr.w	PO_GetMult
 	move.w	d0, d5
 	addq.w	#1, d5			; 1-10
+	lea	-8(sp), sp		; the cells: three used
+	cmpi.w	#10, d5
+	beq.s	+
+	addi.w	#$8000|OPT_TILE, d5
+	move.w	d5, (sp)
+	move.w	#$8000|(OPT_TILE+10), 2(sp)	; x
+	move.w	#$8500|$26, 4(sp)		; blank
+	bra.s	++
++
+	move.w	#$8000|(OPT_TILE+1), (sp)
+	move.w	#$8000|OPT_TILE, 2(sp)
+	move.w	#$8000|(OPT_TILE+10), 4(sp)
++
+	moveq	#3, d5
+
+; d4 = the setting, d5 = how many of the cells on the stack (8 bytes) to write.
+; Frees them and returns from PO_DrawMult or PO_DrawRate.
+PO_DrawCells:
 	lea	($FFFFDF00).w, a0	; the window's entry: the top-left cell's address
 	move.w	(current_active_objects_num).w, d0
 	subq.w	#1, d0
@@ -184,19 +296,6 @@ PO_DrawMult:
 	andi.w	#$EFFF, d2
 	lea	(vdp_control_port).l, a2
 	lea	(vdp_data_port).l, a3
-	lea	-6(sp), sp		; the three cells
-	cmpi.w	#10, d5
-	beq.s	+
-	addi.w	#$8000|OPT_TILE, d5
-	move.w	d5, (sp)
-	move.w	#$8000|(OPT_TILE+10), 2(sp)	; x
-	move.w	#$8500|$26, 4(sp)		; blank
-	bra.s	++
-+
-	move.w	#$8000|(OPT_TILE+1), (sp)
-	move.w	#$8000|OPT_TILE, 2(sp)
-	move.w	#$8000|(OPT_TILE+10), 4(sp)
-+
 	movea.l	sp, a0
 	move	sr, -(sp)
 	move	#$2700, sr
@@ -214,10 +313,10 @@ PO_DrawMult:
 	move.w	#3, (a2)
 	move.w	(a0)+, (a3)
 	addq.w	#1, d3
-	cmpi.w	#3, d3
+	cmp.w	d5, d3
 	bcs.s	-
 	move	(sp)+, sr
-	lea	6(sp), sp
+	lea	8(sp), sp
 	movem.l	(sp)+, d0-d5/a0/a2-a3
 	rts
 
@@ -421,15 +520,15 @@ PO_NewGame:
 	rts
 
 
-; The digits have no x: make one after them from this picture, on the 0's
-; background. a0 = the eleven tiles' buffer (kept).
-PO_MakeX:
+; The digits have no x or %: make them after them from these pictures, on the
+; 0's background. a0 = the twelve tiles' buffer (kept).
+PO_MakeGlyphs:
 	movem.l	d0-d4/a0-a2, -(sp)
 	moveq	#$0F, d4
 	and.b	(a0), d4		; the background colour
 	lea	10*32(a0), a1
 	lea	PO_XRows(pc), a2
-	moveq	#8-1, d0
+	moveq	#16-1, d0		; x, then %
 -
 	move.b	(a2)+, d1
 	moveq	#8-1, d2		; pixels, the leftmost first
@@ -456,6 +555,14 @@ PO_XRows:
 	dc.b	%00111000
 	dc.b	%01101100
 	dc.b	%11000110
+	dc.b	%00000000		; %
+	dc.b	%11000110
+	dc.b	%11001100
+	dc.b	%00011000
+	dc.b	%00110000
+	dc.b	%01100110
+	dc.b	%11000110
+	dc.b	%00000000
 
 	even
 PO_Defaults:

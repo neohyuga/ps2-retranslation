@@ -60,7 +60,8 @@ PO_CAM_STOCK	= 2
 PO_FLASH_3	= 3
 PO_REWARD_SHIFT	= 4
 PO_REWARDS	= $FFFFC69B	; byte: (EXP - 1) << 4 | (Meseta - 1), saved
-PO_SETTINGS	= 8		; rows in the window
+PO_RATE		= $FFFFC7E0	; byte: the Encounters setting, saved
+PO_SETTINGS	= 9		; rows in the window
 PO_HISTORY	= $FFFFDD00	; 64 longwords: where the leader has been
 PO_HISTORY_AT	= $FFFFF740	; word: the next entry's offset
 MS_ACC		= $FFFF8EF8	; word: quarters of a letter owed to the text
@@ -79,8 +80,8 @@ OPT_TILE	= $680		; five yellow digits: the dialogue ring (no message is up)
 OPT_TILE_VDP	= $40000000|(((OPT_TILE*$20)&$3FFF)<<16)|((OPT_TILE*$20)>>14)
 	if player_options
 OPT_FONT_DIGIT	= $597		; the window font's 0 (the stat digits, $597 + n)
-OPT_DIGITS	= 10		; 0-9, and an x made after them
-OPT_GLYPHS	= 11
+OPT_DIGITS	= 10		; 0-9, and an x and a % made after them
+OPT_GLYPHS	= 12
 OPT_TILE_1	= OPT_TILE+1
 	else
 OPT_FONT_DIGIT	= $598		; the window font's 1 (the stat digits, $597 + n)
@@ -264,7 +265,7 @@ OPT_Prepare:
 	dbf	d0, -
 	lea	-OPT_DIGITS*32(a0), a0
 	if player_options
-	bsr.w	PO_MakeX
+	bsr.w	PO_MakeGlyphs
 	endif
 	move.l	#OPT_TILE_VDP, (a2)
 	if player_options
@@ -601,7 +602,7 @@ OPT_Layout:
 	dc.w	$4000|(OPT_ROW<<7)|(OPT_COL*2)
 	dc.l	OPT_Art
 	if player_options
-	dc.b	OPT_W+1, 17		; eighteen rows
+	dc.b	OPT_W+1, 19		; twenty rows
 	else
 	dc.b	OPT_W+1, 7		; eight rows
 	endif
@@ -649,6 +650,8 @@ OPT_Art:
 	OPT_FlashRow			; EXP: its value is drawn (PO_DrawMult)
 	OPT_Blanks OPT_W
 	OPT_FlashRow			; Meseta
+	OPT_Blanks OPT_W
+	OPT_FlashRow			; Encounters: drawn (PO_DrawRate)
 	endif
 	border OPT_W, $BE
 OPT_ArtEnd:

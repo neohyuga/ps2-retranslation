@@ -43,7 +43,11 @@ SearchEncounter_OnStep:
 	tst.w	(current_active_objects_num).w
 	bne.s	SearchEncounter_Pending
 	move.w	#0, ($FFFFCB0A).w
+	if player_options
+	jmp	(PO_Encounter).l	; the Encounters setting
+	else
 	jmp	(SearchEncounter_Continue).l
+	endif
 
 SearchEncounter_Pending:
 	ori.w	#2, ($FFFFCB0A).w

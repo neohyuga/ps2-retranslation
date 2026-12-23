@@ -5880,7 +5880,7 @@
    ]
   },
   "player_options": {
-   "note": "player_options: the four settings it adds to the Options window (ext/playeropts.asm)",
+   "note": "player_options: the settings it adds to the Options window (ext/playeropts.asm)",
    "start": "OPT_Art",
    "end": "OPT_ArtEnd",
    "charset": "script",
@@ -5988,6 +5988,20 @@
      "jp": "",
      "us": "",
      "en": "Meseta"
+    },
+    {
+     "id": "player_options#007",
+     "label": "OPT_Art",
+     "rows": [
+      18
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Encounters"
     }
    ]
   },
