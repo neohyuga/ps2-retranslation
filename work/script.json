@@ -5973,7 +5973,21 @@
      "added": true,
      "jp": "",
      "us": "",
-     "en": "Rewards"
+     "en": "EXP"
+    },
+    {
+     "id": "player_options#006",
+     "label": "OPT_Art",
+     "rows": [
+      16
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Meseta"
     }
    ]
   },

@@ -158,7 +158,7 @@ left_hand_attacks = 1
 swing_streak_fix = 1
 
 ; Player options, chosen at run time and saved with the game: walking speed, the
-; centred view, one or three flashes on a hit, rewards x1-3, and a shorter
+; centred view, one or three flashes on a hit, EXP and meseta x1-10, and a shorter
 ; battle fade-in at Battle Speed 1, on top of the Options window's settings
 ; (ext/playeropts.asm). The defaults are what fast_walking, centered_camera and
 ; fast_battles build. Needs those three, field_options and double_rewards = 0.

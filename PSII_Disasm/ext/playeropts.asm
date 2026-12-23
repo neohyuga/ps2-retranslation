@@ -7,7 +7,11 @@
 ;	bit 1		1: walking at the stock speed (0: 2x)
 ;	bit 2		1: the stock dead-zone camera (0: centred)
 ;	bit 3		1: three flashes on a hit (0: one)
-;	bits 4-5	rewards: 0 x1, 1 x2, 2 x3
+;	bits 4-5	the old Rewards setting: 0 x1, 1 x2, 2 x3
+; PO_REWARDS ($C69B) holds the EXP multiplier - 1 in its high four bits and the
+; Meseta multiplier - 1 in its low four (1x to 10x). While it is zero, both are
+; the old Rewards value, so those saves keep it; setting either moves both here
+; and clears bits 4-5.
 ; Each hook in ps2.asm is the size of the instruction it replaces.
 ; =============================================================================
 	if player_options
@@ -27,7 +31,8 @@ PO_Rows:
 	dc.b	2, 0, 1, 0, 0, 0, 0, 0		; Walk Speed: 1 2
 	dc.b	2, $FF, 0, 0, 0, 0, 0, 0	; Center View
 	dc.b	2, 0, 2, 0, 0, 0, 0, 0		; Hit Flashes: 1 3
-	dc.b	3, 0, 1, 2, 0, 0, 0, 0		; Rewards: 1 2 3
+	dc.b	10, $FE, 0, 0, 0, 0, 0, 0	; EXP: 1x to 10x, one value shown
+	dc.b	10, $FE, 0, 0, 0, 0, 0, 0	; Meseta
 
 ; d4 = the setting: draw its value.
 PO_DrawSetting:
@@ -35,13 +40,20 @@ PO_DrawSetting:
 	move.w	d4, d0
 	lsl.w	#3, d0
 	lea	(PO_Rows).l, a0
+	cmpi.b	#$FE, 1(a0,d0.w)
+	beq.s	+
 	cmpi.b	#$FF, 1(a0,d0.w)
 	movem.l	(sp)+, d0/a0		; (movem keeps the flags)
 	beq.w	OPT_DrawFlash
 	bra.w	OPT_DrawRow
++
+	movem.l	(sp)+, d0/a0
+	bra.w	PO_DrawMult
 
 ; d4 = a setting from 3 up: d0 = its value, the choice's index in the window.
 PO_Get:
+	cmpi.w	#6, d4
+	bcc.s	PO_GetMult
 	moveq	#0, d0
 	move.b	(PO_FLAGS).w, d0
 	cmpi.w	#3, d4
@@ -62,12 +74,35 @@ PO_Get:
 	lsr.w	#PO_FLASH_3, d0		; 1, 3
 	andi.w	#1, d0
 	rts
++					; (6 and 7 fall through)
+
+; d4 = 6 (EXP) or 7 (Meseta): d0 = the multiplier - 1, 0-9.
+PO_GetMult:
+	bsr.s	PO_RewardByte
+	cmpi.w	#7, d4
+	beq.s	+
+	lsr.w	#4, d0
 +
+	andi.w	#$0F, d0
+	cmpi.w	#9, d0
+	bls.s	+
+	moveq	#0, d0
++
+	rts
+
+; d0 = both multipliers as PO_REWARDS holds them, or from the old setting.
+PO_RewardByte:
+	moveq	#0, d0
+	move.b	(PO_REWARDS).w, d0
+	bne.s	++
+	move.b	(PO_FLAGS).w, d0
 	lsr.w	#PO_REWARD_SHIFT, d0
 	andi.w	#3, d0
 	cmpi.w	#3, d0
-	bcs.s	+
+	bne.s	+
 	moveq	#0, d0
++
+	mulu.w	#$11, d0
 +
 	rts
 
@@ -113,12 +148,77 @@ PO_Set:
 +
 	rts
 +
-	move.w	d1, -(sp)
+	movem.w	d0-d1, -(sp)
 	move.w	d0, d1
-	lsl.w	#PO_REWARD_SHIFT, d1
+	bsr.w	PO_RewardByte
+	cmpi.w	#7, d4
+	beq.s	+
+	andi.b	#$0F, d0
+	lsl.b	#4, d1
+	bra.s	++
++
+	andi.b	#$F0, d0
++
+	or.b	d1, d0
+	move.b	d0, (PO_REWARDS).w
 	andi.b	#~($03<<PO_REWARD_SHIFT)&$FF, (PO_FLAGS).w
-	or.b	d1, (PO_FLAGS).w
-	move.w	(sp)+, d1
+	movem.w	(sp)+, d0-d1
+	rts
+
+; d4 = 6 or 7: the multiplier in yellow, "4x" or "10x", at the first choice.
+PO_DrawMult:
+	movem.l	d0-d5/a0/a2-a3, -(sp)
+	bsr.w	PO_GetMult
+	move.w	d0, d5
+	addq.w	#1, d5			; 1-10
+	lea	($FFFFDF00).w, a0	; the window's entry: the top-left cell's address
+	move.w	(current_active_objects_num).w, d0
+	subq.w	#1, d0
+	andi.w	#$F, d0
+	lsl.w	#4, d0
+	move.w	(a0,d0.w), d2
+	add.w	d4, d4
+	addq.w	#OPT_ENTRY0, d4		; the art row
+	lsl.w	#7, d4
+	add.w	d4, d2
+	andi.w	#$EFFF, d2
+	lea	(vdp_control_port).l, a2
+	lea	(vdp_data_port).l, a3
+	lea	-6(sp), sp		; the three cells
+	cmpi.w	#10, d5
+	beq.s	+
+	addi.w	#$8000|OPT_TILE, d5
+	move.w	d5, (sp)
+	move.w	#$8000|(OPT_TILE+10), 2(sp)	; x
+	move.w	#$8500|$26, 4(sp)		; blank
+	bra.s	++
++
+	move.w	#$8000|(OPT_TILE+1), (sp)
+	move.w	#$8000|OPT_TILE, 2(sp)
+	move.w	#$8000|(OPT_TILE+10), 4(sp)
++
+	movea.l	sp, a0
+	move	sr, -(sp)
+	move	#$2700, sr
+	moveq	#0, d3
+-
+	move.w	d3, d1			; its column: the left border, then the art's
+	addi.w	#OPT_DIGIT+1, d1
+	add.w	d1, d1
+	move.w	d2, d0
+	andi.w	#$FF80, d0
+	add.w	d2, d1
+	andi.w	#$7F, d1		; across the plane's edge
+	or.w	d1, d0
+	move.w	d0, (a2)
+	move.w	#3, (a2)
+	move.w	(a0)+, (a3)
+	addq.w	#1, d3
+	cmpi.w	#3, d3
+	bcs.s	-
+	move	(sp)+, sr
+	lea	6(sp), sp
+	movem.l	(sp)+, d0-d5/a0/a2-a3
 	rts
 
 ; The followers read the leader's history a fixed number of entries back: 8 at
@@ -235,43 +335,67 @@ PO_HurtTimer:
 	move.w	#$30, $30(a2)
 	rts
 
-; The enemy record's EXP and meseta as it is copied to RAM, times the setting
-; (the most, $36F5 EXP x 3, still fits a word).
-PO_Rewards:
-	move.w	(a1)+, d1
-	bsr.s	PO_Multiply
-	move.w	d1, $C(a6)
-	move.w	(a1)+, d1
-	bsr.s	PO_Multiply
-	move.w	d1, $A(a6)
+; ---------------------------------------------------------------------------
+; Victory: the multipliers are applied to the battle's totals, which are longs
+; (an enemy record's word would overflow from 5x).
+; ---------------------------------------------------------------------------
+; d4 = 6 (EXP) or 7 (Meseta): d0 = d1 x that multiplier.
+PO_Times:
+	move.w	d3, -(sp)
+	bsr.w	PO_GetMult
+	move.w	d0, d3
+	moveq	#0, d0
+-
+	add.l	d1, d0
+	dbf	d3, -
+	move.w	(sp)+, d3
 	rts
 
-PO_Multiply:				; d1 x the Rewards setting
-	movem.w	d0/d2, -(sp)
-	move.b	(PO_FLAGS).w, d0
-	lsr.b	#PO_REWARD_SHIFT, d0
-	andi.b	#3, d0
-	cmpi.b	#1, d0
-	bne.s	+
-	add.w	d1, d1
-+
-	cmpi.b	#2, d0
-	bne.s	+
-	move.w	d1, d2
-	add.w	d1, d1
-	add.w	d2, d1
-+
-	movem.w	(sp)+, d0/d2
-	rts
-
-; loc_F27E: d0 = the EXP pool / d2 living members, as a word. A tripled pool
-; with one member left can pass the divu; pay the most it can say instead.
+; loc_F27E: d0 = the EXP pool x its multiplier / d2 living members, the whole
+; long quotient (two word divides; at 10x a lone survivor's passes $FFFF).
 PO_DivExp:
-	divu.w	d2, d0
-	bvc.s	+
-	moveq	#-1, d0
+	movem.l	d1/d3-d4, -(sp)
+	move.l	d0, d1
+	moveq	#6, d4
+	bsr.s	PO_Times
+	move.l	d0, d1
+	clr.w	d1
+	swap	d1			; the high word
+	divu.w	d2, d1
+	move.w	d1, d3			; the quotient's high word
+	move.w	d0, d1			; remainder:low word
+	divu.w	d2, d1
+	move.w	d3, d0
+	swap	d0
+	move.w	d1, d0
+	movem.l	(sp)+, d1/d3-d4
+	rts
+
+; loc_F308: add the meseta total x its multiplier, and stop at 99,999,999 (the
+; stock victory path has no limit). d0 = the amount won, for the message.
+PO_Meseta:
+	movem.l	d1/d4, -(sp)
+	move.l	(enemy_data_buffer+$34).w, d1
+	moveq	#7, d4
+	bsr.s	PO_Times
+	add.l	d0, (money_owned).w
+	cmpi.l	#99999999, (money_owned).w
+	bls.s	+
+	move.l	#99999999, (money_owned).w
 +
-	andi.l	#$FFFF, d0
+	movem.l	(sp)+, d1/d4
+	rts
+
+; A number in a message ($C0): the stock conversion stops at six digits, and a
+; won EXP share or meseta total can now need seven. d0 = the number.
+PO_Digits:
+	lea	(DecimalConverReferArray+8).l, a3
+	moveq	#5, d1
+	cmpi.l	#1000000, d0
+	bcs.s	+
+	subq.w	#4, a3
+	moveq	#6, d1
++
 	rts
 
 ; BattleScreen's fade-in, 64 steps of one frame: at Battle Speed 1, two steps a
@@ -293,7 +417,45 @@ PO_NewGame:
 	move.b	(PO_Defaults).l, (OPT_BATTLE).w
 	move.b	(PO_Defaults+1).l, (OPT_MESSAGE).w
 	move.b	(PO_Defaults+2).l, (PO_FLAGS).w
+	move.b	(PO_Defaults+3).l, (PO_REWARDS).w
 	rts
+
+
+; The digits have no x: make one after them from this picture, on the 0's
+; background. a0 = the eleven tiles' buffer (kept).
+PO_MakeX:
+	movem.l	d0-d4/a0-a2, -(sp)
+	moveq	#$0F, d4
+	and.b	(a0), d4		; the background colour
+	lea	10*32(a0), a1
+	lea	PO_XRows(pc), a2
+	moveq	#8-1, d0
+-
+	move.b	(a2)+, d1
+	moveq	#8-1, d2		; pixels, the leftmost first
+-
+	lsl.l	#4, d3
+	add.b	d1, d1
+	bcs.s	+
+	or.b	d4, d3
+	bra.s	++
++
+	ori.b	#$0C, d3		; yellow
++
+	dbf	d2, -
+	move.l	d3, (a1)+
+	dbf	d0, --
+	movem.l	(sp)+, d0-d4/a0-a2
+	rts
+PO_XRows:
+	dc.b	%00000000
+	dc.b	%00000000
+	dc.b	%00000000
+	dc.b	%11000110
+	dc.b	%01101100
+	dc.b	%00111000
+	dc.b	%01101100
+	dc.b	%11000110
 
 	even
 PO_Defaults:

@@ -684,17 +684,12 @@ loc_8D4:
 	movea.l	a2, a1
 	
 	; data of enemies in RAM
-	if player_options
-	jsr	(PO_Rewards).l	; EXP and meseta x1-3 (the saved Rewards setting)
-	nop
-	else
 	if double_rewards
 	jsr	(Fix_DoubleRewards).l	; EXP and meseta x2 (the Improvement's Doubler addendum)
 	nop
 	else
 	move.w	(a1)+, $C(a6)	; Experience point
 	move.w	(a1)+, $A(a6)	; Meseta
-	endif
 	endif
 	move.w	(a1)+, $1C(a6)	; ATTACK stat
 	move.w	(a1)+, $1E(a6)	; DEFENSE stat
@@ -23366,8 +23361,13 @@ loc_F302:
 	rts
 loc_F308:
 	move.w	#$1213, (script_id).w
+	if player_options
+	jsr	(PO_Meseta).l		; the total x the Meseta setting, added up to 99,999,999
+	nop
+	else
 	move.l	(enemy_data_buffer+$34).w, d0	; get enemy's total meseta
 	add.l	d0, (money_owned).w			; add it to your money
+	endif
 	move.l	d0, (meseta_value).w		; move it so that it's displayed later in the victory message
 	move.w	#0, ($FFFFC602).w
 	addq.w	#1, (event_routine).w
@@ -26754,8 +26754,13 @@ LoadScript_ChkMesetaValue:
 	cmpi.b	#$C0, d0
 	bne.w	loc_11232
 	move.l	(meseta_value).w, d0
+	if player_options
+	jsr	(PO_Digits).l		; seven digits from 1,000,000
+	nop
+	else
 	lea	(DecimalConverReferArray+8).l, a3
 	moveq	#5, d1
+	endif
 	moveq	#0, d4		; unset flag for digit start place
 LoadDigitInRAMLoop:
 	tst.b	d1			; if we get here, we are at the last iteration of the loop, thus placing the unit digit. We need to display at least the unit digit,

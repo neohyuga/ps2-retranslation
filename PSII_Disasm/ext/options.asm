@@ -59,7 +59,8 @@ PO_WALK_1X	= 1
 PO_CAM_STOCK	= 2
 PO_FLASH_3	= 3
 PO_REWARD_SHIFT	= 4
-PO_SETTINGS	= 7		; rows in the window
+PO_REWARDS	= $FFFFC69B	; byte: (EXP - 1) << 4 | (Meseta - 1), saved
+PO_SETTINGS	= 8		; rows in the window
 PO_HISTORY	= $FFFFDD00	; 64 longwords: where the leader has been
 PO_HISTORY_AT	= $FFFFF740	; word: the next entry's offset
 MS_ACC		= $FFFF8EF8	; word: quarters of a letter owed to the text
@@ -76,7 +77,16 @@ OPT_ON_COL	= 15		; the Damage Flash choices in the art
 OPT_OFF_COL	= 21
 OPT_TILE	= $680		; five yellow digits: the dialogue ring (no message is up)
 OPT_TILE_VDP	= $40000000|(((OPT_TILE*$20)&$3FFF)<<16)|((OPT_TILE*$20)>>14)
+	if player_options
+OPT_FONT_DIGIT	= $597		; the window font's 0 (the stat digits, $597 + n)
+OPT_DIGITS	= 10		; 0-9, and an x made after them
+OPT_GLYPHS	= 11
+OPT_TILE_1	= OPT_TILE+1
+	else
 OPT_FONT_DIGIT	= $598		; the window font's 1 (the stat digits, $597 + n)
+OPT_DIGITS	= 5
+OPT_GLYPHS	= 5
+	endif
 OPT_FONT_VDPR	= (((OPT_FONT_DIGIT*$20)&$3FFF)<<16)|((OPT_FONT_DIGIT*$20)>>14)	; VRAM read
 
 ; ---------------------------------------------------------------------------
@@ -214,24 +224,28 @@ OPT_Window:
 	beq.w	OPT_Ready
 	bra.w	OPT_Input
 
-; Queued: the yellow digits 1-5, the font's with ink 1 made colour $C.
+; Queued: the yellow digits (1-5; player_options: 0-9 and x), the font's with ink 1 made colour $C.
 OPT_Prepare:
 	clr.w	(MS_ACC).w
 	movem.l	d0-d3/a0/a2-a3, -(sp)
 	lea	(vdp_control_port).l, a2
 	lea	(vdp_data_port).l, a3
-	lea	-$A0(sp), sp		; the five tiles
+	lea	-OPT_GLYPHS*32(sp), sp	; the tiles
 	movea.l	sp, a0
 	move	sr, -(sp)
 	move	#$2700, sr
 	move.w	#$8F02, (a2)		; a word at a time
 	move.l	#OPT_FONT_VDPR, (a2)
-	moveq	#5*16-1, d0
+	if player_options
+	move.w	#OPT_DIGITS*16-1, d0	; (past moveq's range)
+	else
+	moveq	#OPT_DIGITS*16-1, d0
+	endif
 -
 	move.w	(a3), (a0)+
 	dbf	d0, -
-	lea	-$A0(a0), a0
-	move.w	#5*32-1, d0		; (past moveq's range)
+	lea	-OPT_DIGITS*32(a0), a0
+	move.w	#OPT_DIGITS*32-1, d0	; (past moveq's range)
 -
 	move.b	(a0), d1
 	move.b	d1, d2
@@ -248,14 +262,21 @@ OPT_Prepare:
 +
 	move.b	d1, (a0)+
 	dbf	d0, -
-	lea	-$A0(a0), a0
+	lea	-OPT_DIGITS*32(a0), a0
+	if player_options
+	bsr.w	PO_MakeX
+	endif
 	move.l	#OPT_TILE_VDP, (a2)
-	moveq	#5*16-1, d0
+	if player_options
+	move.w	#OPT_GLYPHS*16-1, d0	; (past moveq's range)
+	else
+	moveq	#OPT_GLYPHS*16-1, d0
+	endif
 -
 	move.w	(a0)+, (a3)
 	dbf	d0, -
 	move	(sp)+, sr
-	lea	$A0(sp), sp
+	lea	OPT_GLYPHS*32(sp), sp
 	movem.l	(sp)+, d0-d3/a0/a2-a3
 	rts
 
@@ -331,7 +352,7 @@ OPT_DrawRow:
 	move.w	#$8500|($98&$FF), d0	; the font's digit
 	cmp.w	d5, d3
 	bne.s	+
-	move.w	#$8000|OPT_TILE, d0	; the value: yellow
+	move.w	#$8000|OPT_TILE_1, d0	; the value: yellow
 +
 	add.w	d4, d0
 	else
@@ -580,7 +601,7 @@ OPT_Layout:
 	dc.w	$4000|(OPT_ROW<<7)|(OPT_COL*2)
 	dc.l	OPT_Art
 	if player_options
-	dc.b	OPT_W+1, 15		; sixteen rows
+	dc.b	OPT_W+1, 17		; eighteen rows
 	else
 	dc.b	OPT_W+1, 7		; eight rows
 	endif
@@ -625,10 +646,9 @@ OPT_Art:
 	dc.b	$98, $26, $9A
 	OPT_Blanks OPT_W-OPT_DIGIT-3
 	OPT_Blanks OPT_W
-	dc.b	$B4, $B5		; Rewards: 1 2 3
-	OPT_Blanks OPT_DIGIT-2
-	dc.b	$98, $26, $99, $26, $9A
-	OPT_Blanks OPT_W-OPT_DIGIT-5
+	OPT_FlashRow			; EXP: its value is drawn (PO_DrawMult)
+	OPT_Blanks OPT_W
+	OPT_FlashRow			; Meseta
 	endif
 	border OPT_W, $BE
 OPT_ArtEnd:
