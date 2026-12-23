@@ -14,12 +14,16 @@
 ; and clears bits 4-5.
 ; PO_RATE ($C7E0) is the Encounters setting. Bits 0-2: 0 is 100%, 1 200%,
 ; 2 0%, 3 25%, 4 50% (anything else reads as 100%). Bits 6-7 count the steps
-; for 25% and 50%.
+; for 25% and 50%. Bit 3: Usable Gear off (equipment the owner of an
+; inventory can wear is otherwise yellow in the item lists).
 ; Each hook in ps2.asm is the size of the instruction it replaces.
 ; =============================================================================
 	if player_options
 	if (fast_walking==0)|(centered_camera==0)|(fast_battles==0)|(field_options==0)|(battle_macros==0)|(search_encounter_fix==0)
 	error "player_options needs fast_walking, centered_camera, fast_battles, field_options, battle_macros and search_encounter_fix"
+	endif
+	if (shop_equip_compare==0)|(vwf_windows==0)
+	error "player_options' yellow gear needs shop_equip_compare and vwf_windows"
 	endif
 	if double_rewards
 	error "player_options replaces double_rewards: set it to 0"
@@ -37,6 +41,9 @@ PO_Rows:
 	dc.b	10, $FE, 0, 0, 0, 0, 0, 0	; EXP: 1x to 10x, one value shown
 	dc.b	10, $FE, 0, 0, 0, 0, 0, 0	; Meseta
 	dc.b	5, $FE, 0, 0, 0, 0, 0, 0	; Encounters: 0% to 200%, one value shown
+	dc.b	2, $FF, 0, 0, 0, 0, 0, 0	; Usable Gear
+	dc.b	2, $FF, 0, 0, 0, 0, 0, 0	; Item Info
+	dc.b	2, $FF, 0, 0, 0, 0, 0, 0	; Tech Info
 
 ; d4 = the setting: draw its value.
 PO_DrawSetting:
@@ -58,6 +65,8 @@ PO_DrawSetting:
 
 ; d4 = a setting from 3 up: d0 = its value, the choice's index in the window.
 PO_Get:
+	cmpi.w	#9, d4
+	bcc.w	PO_GetOnOff
 	cmpi.w	#8, d4
 	beq.w	PO_GetRate
 	cmpi.w	#6, d4
@@ -125,6 +134,8 @@ PO_SetFlash:
 
 ; d4 = a setting from 3 up, d0 = its new value.
 PO_Set:
+	cmpi.w	#9, d4
+	bcc.w	PO_SetOnOff
 	cmpi.w	#8, d4
 	beq.w	PO_SetRate
 	cmpi.w	#3, d4
@@ -194,8 +205,69 @@ PO_RateValue:				; the choice's saved value
 	even
 
 PO_SetRate:
-	move.b	PO_RateValue(pc,d0.w), (PO_RATE).w
+	andi.b	#$F8, (PO_RATE).w	; bits 3-7 are others'
+	move.w	d1, -(sp)
+	move.b	PO_RateValue(pc,d0.w), d1
+	or.b	d1, (PO_RATE).w
+	move.w	(sp)+, d1
 	rts
+
+; The On/Off rows kept in PO_RATE: d4 = 9 Usable Gear (bit 3), 10 Item Info
+; (bit 4), 11 Tech Info (bit 5); a set bit is Off. d0 = 0 On, 1 Off.
+PO_GetOnOff:
+	move.w	d4, d0
+	subi.w	#9-PO_GEAR_OFF, d0
+	btst	d0, (PO_RATE).w
+	sne	d0
+	andi.w	#1, d0
+	rts
+PO_SetOnOff:
+	movem.w	d0-d1, -(sp)
+	move.w	d4, d1
+	subi.w	#9-PO_GEAR_OFF, d1
+	bclr	d1, (PO_RATE).w
+	tst.w	d0
+	beq.s	+
+	bset	d1, (PO_RATE).w
++
+	movem.w	(sp)+, d0-d1
+	rts
+
+; loc_F96C: an item's name (as WT_LoopA3: a3 = its record, a1 = the art, d3 =
+; the row). In a character's inventory (a2 = the item's byte, past the record's
+; count at $27) equipment that character can wear is a yellow run.
+PO_ItemName:
+	tst.w	d3
+	beq.w	PO_ItemPlain		; the row above the letters holds no run
+	btst	#PO_GEAR_OFF, (PO_RATE).w
+	bne.w	PO_ItemPlain
+	movem.l	d0/d3, -(sp)
+	move.l	a2, d0
+	subi.w	#character_data_buffer&$FFFF, d0
+	cmpi.w	#8*$40, d0
+	bcc.s	+			; not a character's record
+	move.w	d0, d3
+	andi.w	#$3F, d0
+	cmpi.w	#$28, d0
+	bcs.s	+			; not the inventory
+	lsr.w	#6, d3			; the character
+	moveq	#$7F, d0
+	and.b	(a2), d0
+	jsr	(SH_CanEquip).l
+	beq.s	+
+	movem.l	(sp)+, d0/d3
+	movem.l	d0/d3-d7/a0, -(sp)
+	movea.l	a3, a0
+	move.w	#WT_RUN_KIND_TEXT+WT_RUN_INK*PO_GEAR_INK, d5
+	jsr	(WT_Loop).l
+	adda.w	d4, a3
+	movem.l	(sp)+, d0/d3-d7/a0
+	moveq	#-1, d2
+	rts
++
+	movem.l	(sp)+, d0/d3
+PO_ItemPlain:
+	jmp	(WT_LoopA3).l
 
 ; The step's encounter roll (search_encounter_fix lands here, then in
 ; SearchEncounter_Continue: the stock counter and roll). The rate is applied to
@@ -203,7 +275,7 @@ PO_SetRate:
 ; doubling them would give only about 1.4 times the battles. 200% rolls twice
 ; a step; 50% and 25% on every second and fourth step; 0% never.
 PO_Encounter:
-	bsr.s	PO_GetRate
+	bsr.w	PO_GetRate
 	cmpi.w	#3, d0
 	beq.s	PO_Roll			; 100%
 	bhi.s	PO_RollTwice
@@ -229,7 +301,7 @@ PO_NoRoll:
 ; d4 = 8: the rate in yellow, "0%" to "200%", at the first choice.
 PO_DrawRate:
 	movem.l	d0-d5/a0/a2-a3, -(sp)
-	bsr.s	PO_GetRate
+	bsr.w	PO_GetRate
 	lsl.w	#2, d0
 	lea	-8(sp), sp		; the four cells
 	move.l	PO_RateCells(pc,d0.w), d0

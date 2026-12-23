@@ -61,7 +61,10 @@ PO_FLASH_3	= 3
 PO_REWARD_SHIFT	= 4
 PO_REWARDS	= $FFFFC69B	; byte: (EXP - 1) << 4 | (Meseta - 1), saved
 PO_RATE		= $FFFFC7E0	; byte: the Encounters setting, saved
-PO_SETTINGS	= 9		; rows in the window
+PO_SETTINGS	= 12		; rows in the window
+PO_GEAR_OFF	= 3		; PO_RATE bit: item lists do not mark usable equipment
+PO_GEAR_INK	= $C		; yellow
+; PO_RATE bits 4-5: the port's item and technique descriptions off (climatrol/desc.c)
 PO_HISTORY	= $FFFFDD00	; 64 longwords: where the leader has been
 PO_HISTORY_AT	= $FFFFF740	; word: the next entry's offset
 MS_ACC		= $FFFF8EF8	; word: quarters of a letter owed to the text
@@ -602,7 +605,7 @@ OPT_Layout:
 	dc.w	$4000|(OPT_ROW<<7)|(OPT_COL*2)
 	dc.l	OPT_Art
 	if player_options
-	dc.b	OPT_W+1, 19		; twenty rows
+	dc.b	OPT_W+1, 25		; twenty-six rows
 	else
 	dc.b	OPT_W+1, 7		; eight rows
 	endif
@@ -652,6 +655,12 @@ OPT_Art:
 	OPT_FlashRow			; Meseta
 	OPT_Blanks OPT_W
 	OPT_FlashRow			; Encounters: drawn (PO_DrawRate)
+	OPT_Blanks OPT_W
+	OPT_FlashRow			; Usable Gear: On Off
+	OPT_Blanks OPT_W
+	OPT_FlashRow			; Item Info: On Off
+	OPT_Blanks OPT_W
+	OPT_FlashRow			; Tech Info: On Off
 	endif
 	border OPT_W, $BE
 OPT_ArtEnd:

@@ -6002,6 +6002,132 @@
      "jp": "",
      "us": "",
      "en": "Encounters"
+    },
+    {
+     "id": "player_options#008",
+     "label": "OPT_Art",
+     "rows": [
+      20
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Usable Gear"
+    },
+    {
+     "id": "player_options#009",
+     "label": "OPT_Art",
+     "rows": [
+      20
+     ],
+     "kind": "label",
+     "col": 15,
+     "width": 2,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "On"
+    },
+    {
+     "id": "player_options#010",
+     "label": "OPT_Art",
+     "rows": [
+      20
+     ],
+     "kind": "label",
+     "col": 21,
+     "width": 3,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Off"
+    },
+    {
+     "id": "player_options#011",
+     "label": "OPT_Art",
+     "rows": [
+      22
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Item Info"
+    },
+    {
+     "id": "player_options#012",
+     "label": "OPT_Art",
+     "rows": [
+      22
+     ],
+     "kind": "label",
+     "col": 15,
+     "width": 2,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "On"
+    },
+    {
+     "id": "player_options#013",
+     "label": "OPT_Art",
+     "rows": [
+      22
+     ],
+     "kind": "label",
+     "col": 21,
+     "width": 3,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Off"
+    },
+    {
+     "id": "player_options#014",
+     "label": "OPT_Art",
+     "rows": [
+      24
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Tech Info"
+    },
+    {
+     "id": "player_options#015",
+     "label": "OPT_Art",
+     "rows": [
+      24
+     ],
+     "kind": "label",
+     "col": 15,
+     "width": 2,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "On"
+    },
+    {
+     "id": "player_options#016",
+     "label": "OPT_Art",
+     "rows": [
+      24
+     ],
+     "kind": "label",
+     "col": 21,
+     "width": 3,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Off"
     }
    ]
   },

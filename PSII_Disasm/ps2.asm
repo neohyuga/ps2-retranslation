@@ -24030,7 +24030,11 @@ loc_F95A:
 	move.w	#9, d2
 loc_F96C:
 	if vwf_windows
+	if player_options
+	jmp	(PO_ItemName).l		; yellow if usable (ext/playeropts.asm)
+	else
 	jmp	(WT_LoopA3).l		; a run for the window text
+	endif
 	nop
 	nop
 	nop
