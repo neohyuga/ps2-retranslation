@@ -175,8 +175,15 @@ Names_EntryInit:
 ; The last position the window takes: 5, or 3 for a save file's name.
 Names_EntryMax:
 	moveq	#5, d2
+	if field_save
+	cmpi.b	#ScreenID_Level, (game_screen).w	; the field's Save: a file name
+	beq.s	Names_EntryMax_File
+	endif
 	cmpi.w	#BuildingID_DataMemory, (building_index).w
 	bne.s	+
+	if field_save
+Names_EntryMax_File:
+	endif
 	moveq	#3, d2
 +
 	rts

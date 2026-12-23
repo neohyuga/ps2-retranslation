@@ -52,6 +52,16 @@ WinID_Options	= $75		; past the stock windows (the last is $74)
 OPT_BATTLE	= $FFFFC696	; byte: (Battle Speed - 1) xor 1 (saved: 0 is 2)
 OPT_MESSAGE	= $FFFFC697	; byte: (Message Speed - 1) xor 2 (saved: 0 is 3)
 OPT_FLASH	= $FFFFC69A	; byte: 1 disables the red damage flash (saved: 0 is on)
+				; (player_options: bit 0 of it, ext/playeropts.asm has the others)
+; player_options (ext/playeropts.asm; here so every user sees them)
+PO_FLAGS	= OPT_FLASH
+PO_WALK_1X	= 1
+PO_CAM_STOCK	= 2
+PO_FLASH_3	= 3
+PO_REWARD_SHIFT	= 4
+PO_SETTINGS	= 7		; rows in the window
+PO_HISTORY	= $FFFFDD00	; 64 longwords: where the leader has been
+PO_HISTORY_AT	= $FFFFF740	; word: the next entry's offset
 MS_ACC		= $FFFF8EF8	; word: quarters of a letter owed to the text
 BS_WAIT		= $FFFF8EFA	; word: frames the fight waits before the next actor
 BS_SNAP_OK	= $FFFF8EFC	; word: BS_SNAP was taken at this actor's impact
@@ -94,8 +104,13 @@ OPT_GetMessage:
 
 OPT_GetFlash:
 	moveq	#0, d0
+	if player_options
+	btst	#0, (OPT_FLASH).w
+	beq.s	+
+	else
 	cmpi.b	#1, (OPT_FLASH).w
 	bne.s	+
+	endif
 	moveq	#1, d0
 +
 	rts
@@ -103,8 +118,13 @@ OPT_GetFlash:
 ; d0 = the battle backdrop colour while the party takes damage.
 OPT_FlashColor:
 	move.l	#$E000E, d0
+	if player_options
+	btst	#0, (OPT_FLASH).w
+	beq.s	+
+	else
 	cmpi.b	#1, (OPT_FLASH).w
 	bne.s	+
+	endif
 	move.l	#$200, d0
 +
 	rts
@@ -241,21 +261,42 @@ OPT_Prepare:
 
 ; Drawn: the values, then the cursor on Battle Speed.
 OPT_Ready:
+	if player_options
+	moveq	#0, d4
+-
+	bsr.w	PO_DrawSetting
+	addq.w	#1, d4
+	cmpi.w	#PO_SETTINGS, d4
+	bcs.s	-
+	moveq	#PO_SETTINGS-1, d0
+	else
 	moveq	#0, d4
 	bsr.s	OPT_DrawRow
 	moveq	#1, d4
 	bsr.s	OPT_DrawRow
 	bsr.w	OPT_DrawFlash
 	moveq	#2, d0			; three entries
+	endif
 	move.w	#128+(OPT_COL+1)*8, d1
 	move.w	#128+(OPT_ROW+OPT_ENTRY0)*8, d2
 	jmp	(LoadCursorInWindows).l
 
 ; d4 = the setting (0 Battle, 1 Message): its five digits, the value's yellow.
 OPT_DrawRow:
+	if player_options
+	movem.l	d0-d5/a0-a3, -(sp)
+	else
 	movem.l	d0-d5/a0/a2-a3, -(sp)
+	endif
 	bsr.w	OPT_Get
 	move.w	d0, d5			; the value, 0-4
+	if player_options
+	move.w	d4, d0
+	lsl.w	#3, d0
+	lea	(PO_Rows).l, a0
+	adda.w	d0, a0
+	movea.l	a0, a1			; its count, then its glyphs
+	endif
 	lea	($FFFFDF00).w, a0	; the window's entry: the top-left cell's address
 	move.w	(current_active_objects_num).w, d0
 	subq.w	#1, d0
@@ -284,6 +325,16 @@ OPT_DrawRow:
 	or.w	d1, d0
 	move.w	d0, (a2)
 	move.w	#3, (a2)
+	if player_options
+	moveq	#0, d4
+	move.b	1(a1,d3.w), d4		; the digit's glyph, 0-4
+	move.w	#$8500|($98&$FF), d0	; the font's digit
+	cmp.w	d5, d3
+	bne.s	+
+	move.w	#$8000|OPT_TILE, d0	; the value: yellow
++
+	add.w	d4, d0
+	else
 	move.w	#$8500|($98&$FF), d0	; the font's digit
 	add.w	d3, d0
 	cmp.w	d5, d3
@@ -291,19 +342,34 @@ OPT_DrawRow:
 	move.w	#$8000|OPT_TILE, d0	; the value: yellow
 	add.w	d3, d0
 +
+	endif
 	move.w	d0, (a3)
 	addq.w	#1, d3
+	if player_options
+	moveq	#0, d0
+	move.b	(a1), d0
+	cmp.w	d0, d3
+	else
 	cmpi.w	#5, d3
+	endif
 	bcs.s	-
 	move	(sp)+, sr
+	if player_options
+	movem.l	(sp)+, d0-d5/a0-a3
+	else
 	movem.l	(sp)+, d0-d5/a0/a2-a3
+	endif
 	rts
 
 ; WT_DrawWindow gives each choice its own font tiles. Recolour their ink in
 ; VRAM so the selected word is yellow and the other remains white.
 OPT_DrawFlash:
 	movem.l	d0-d7/a0-a3, -(sp)
+	if player_options
+	bsr.w	OPT_Get
+	else
 	bsr.w	OPT_GetFlash
+	endif
 	move.w	d0, d5
 	lea	($FFFFDF00).w, a0
 	move.w	(current_active_objects_num).w, d0
@@ -311,7 +377,14 @@ OPT_DrawFlash:
 	andi.w	#$F, d0
 	lsl.w	#4, d0
 	move.w	(a0,d0.w), d2
+	if player_options
+	add.w	d4, d4
+	addq.w	#OPT_ENTRY0, d4
+	lsl.w	#7, d4
+	add.w	d4, d2			; its art row
+	else
 	addi.w	#(OPT_ENTRY0+4)<<7, d2	; the third setting's art row
+	endif
 	andi.w	#$EFFF, d2
 	lea	(vdp_control_port).l, a2
 	lea	(vdp_data_port).l, a3
@@ -411,6 +484,10 @@ OPT_TintTile:
 
 ; d4 = the setting: d0 = its value (0-4 for speed, 0-1 for flash).
 OPT_Get:
+	if player_options
+	cmpi.w	#3, d4
+	bcc.w	PO_Get
+	endif
 	tst.w	d4
 	beq.w	OPT_GetBattle
 	cmpi.w	#1, d4
@@ -419,6 +496,12 @@ OPT_Get:
 
 ; d4 = the setting, d0 = its new value.
 OPT_Set:
+	if player_options
+	cmpi.w	#3, d4
+	bcc.w	PO_Set
+	cmpi.w	#2, d4
+	beq.w	PO_SetFlash
+	endif
 	tst.w	d4
 	bne.s	+
 	eori.b	#1, d0
@@ -453,21 +536,36 @@ OPT_Input:
 	beq.s	.close_check
 	bsr.s	OPT_Get
 	addq.w	#1, d0
+	if player_options
+	move.w	d0, -(sp)
+	move.w	d4, d0
+	lsl.w	#3, d0
+	lea	(PO_Rows).l, a0
+	moveq	#0, d1
+	move.b	(a0,d0.w), d1		; choices (On/Off: 2)
+	subq.w	#1, d1
+	move.w	(sp)+, d0
+	else
 	moveq	#4, d1
 	cmpi.w	#2, d4
 	bne.s	.max_done
 	moveq	#1, d1
 .max_done:
+	endif
 	cmp.w	d1, d0
 	bhi.s	.close_check
 .set:
 	bsr.s	OPT_Set
+	if player_options
+	bsr.w	PO_DrawSetting
+	else
 	cmpi.w	#2, d4
 	bne.s	.draw_speed
 	bsr.w	OPT_DrawFlash
 	bra.s	.close_check
 .draw_speed:
 	bsr.w	OPT_DrawRow
+	endif
 .close_check:
 	andi.b	#Button_B_Mask|Button_C_Mask|ButtonStart_Mask, d2
 	beq.s	.done
@@ -481,7 +579,11 @@ OPT_Input:
 OPT_Layout:
 	dc.w	$4000|(OPT_ROW<<7)|(OPT_COL*2)
 	dc.l	OPT_Art
+	if player_options
+	dc.b	OPT_W+1, 15		; sixteen rows
+	else
 	dc.b	OPT_W+1, 7		; eight rows
+	endif
 
 ; The labels are WT_StaticRuns (work/script.json, options): the header (Fast,
 ; Slow) on row 1, the settings on rows 2, 4 and 6. $26 is the blank tile,
@@ -509,6 +611,25 @@ OPT_Art:
 	OPT_Setting
 	OPT_Blanks OPT_W
 	OPT_FlashRow
+	if player_options
+	OPT_Blanks OPT_W
+	dc.b	$B4, $B5		; Walk Speed: 1 2
+	OPT_Blanks OPT_DIGIT-2
+	dc.b	$98, $26, $99
+	OPT_Blanks OPT_W-OPT_DIGIT-3
+	OPT_Blanks OPT_W
+	OPT_FlashRow			; Center View: On Off
+	OPT_Blanks OPT_W
+	dc.b	$B4, $B5		; Hit Flashes: 1 3
+	OPT_Blanks OPT_DIGIT-2
+	dc.b	$98, $26, $9A
+	OPT_Blanks OPT_W-OPT_DIGIT-3
+	OPT_Blanks OPT_W
+	dc.b	$B4, $B5		; Rewards: 1 2 3
+	OPT_Blanks OPT_DIGIT-2
+	dc.b	$98, $26, $99, $26, $9A
+	OPT_Blanks OPT_W-OPT_DIGIT-5
+	endif
 	border OPT_W, $BE
 OPT_ArtEnd:
 	even

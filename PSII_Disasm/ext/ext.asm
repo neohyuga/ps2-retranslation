@@ -22,7 +22,9 @@
 	include	"ext/searchencounter.asm"
 	include	"ext/battlebox.asm"
 	include	"ext/macros.asm"
+	include	"ext/fieldsave.asm"
 	include	"ext/lefthand.asm"
+	include	"ext/playeropts.asm"
 	if vwf_windows
 	include	"ext/wtstatic.asm"
 	endif

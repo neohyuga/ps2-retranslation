@@ -1474,7 +1474,7 @@ PM_StatusEntry:
 PM_MenuLayout:				; size bytes: width + 1, height - 1
 	dc.b	$40, $82
 	dc.l	PM_MenuArt
-	dc.b	PM_MENU_W+1, $09+2*battle_macros	; (a fifth entry: Macro)
+	dc.b	PM_MENU_W+1, $09+2*battle_macros+2*field_save	; (fifth: Macro, sixth: Save)
 PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
 	dc.w	$4000|(25<<7)|(1*2)
 	dc.l	(window_art_buffer&$FFFFFF)+WinArt_Meseta-DynamicWindowsStart
@@ -1486,7 +1486,7 @@ PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
 PM_MENU_W	= 2+7
 PM_MenuArt:				; $26 the blank tile
 	border PM_MENU_W, $B9
-	rept	4+battle_macros
+	rept	4+battle_macros+field_save
 	dc.b	$B4, $B5
 	rept	PM_MENU_W-2
 	dc.b	$26

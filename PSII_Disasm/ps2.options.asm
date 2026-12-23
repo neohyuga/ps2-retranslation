@@ -157,6 +157,18 @@ left_hand_attacks = 1
 ; Needs left_hand_attacks (its hook and mirrored weapon sprites).
 swing_streak_fix = 1
 
+; Player options, chosen at run time and saved with the game: walking speed, the
+; centred view, one or three flashes on a hit, rewards x1-3, and a shorter
+; battle fade-in at Battle Speed 1, on top of the Options window's settings
+; (ext/playeropts.asm). The defaults are what fast_walking, centered_camera and
+; fast_battles build. Needs those three, field_options and double_rewards = 0.
+player_options = 1
+
+; A Save entry in the field menu, below Macro: the game's own slot window and
+; Data Memory messages, on the map (ext/fieldsave.asm). Continue puts the party
+; back where it stood. Needs battle_macros.
+field_save = 1
+
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but
 ; its script and name changes, reproduced from its IPS against Rev A.

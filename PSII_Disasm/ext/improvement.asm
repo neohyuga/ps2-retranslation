@@ -142,6 +142,15 @@ Fix_FollowerMain:
 	move.l	-$3C(a0), 4(a0)		; the leader's mappings
 	lea	($FFFFDD00).w, a2
 	move.w	($FFFFF740).w, d0
+	if player_options
+	btst	#PO_WALK_1X, (PO_FLAGS).w
+	beq.s	+
+	move.l	($FFFFE400).w, d1	; 1x: the stock spacing
+	sub.l	a0, d1
+	add.w	d1, d0
+	bra.s	++
++
+	endif
 	if fast_walking
 	moveq	#0, d1
 	move.w	a0, d1
@@ -152,6 +161,9 @@ Fix_FollowerMain:
 	move.l	($FFFFE400).w, d1
 	sub.l	a0, d1
 	add.w	d1, d0
+	endif
+	if player_options
++
 	endif
 	andi.w	#$FF, d0
 	adda.w	d0, a2

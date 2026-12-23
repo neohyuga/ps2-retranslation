@@ -339,6 +339,13 @@ BM_Retreat:
 ; ---------------------------------------------------------------------------
 MAC_MenuEntry:
 	move.w	($FFFFDE80).w, d0
+	if field_save
+	cmpi.w	#5, d0			; the sixth, Save (ext/fieldsave.asm)
+	bne.s	MAC_NotSave
+	addq.l	#4, sp
+	jmp	(FS_MenuEntry).l
+MAC_NotSave:
+	endif
 	cmpi.w	#4, d0
 	beq.s	+
 	lsl.w	#2, d0

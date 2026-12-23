@@ -5879,7 +5879,116 @@
     }
    ]
   },
-  "battlemenu": {
+  "player_options": {
+   "note": "player_options: the four settings it adds to the Options window (ext/playeropts.asm)",
+   "start": "OPT_Art",
+   "end": "OPT_ArtEnd",
+   "charset": "script",
+   "file": "ext/options.asm",
+   "static_art": {
+    "label": "OPT_Art",
+    "width": 24,
+    "option": "player_options"
+   },
+   "runs": [
+    {
+     "id": "player_options#000",
+     "label": "OPT_Art",
+     "rows": [
+      8
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Walk Speed"
+    },
+    {
+     "id": "player_options#001",
+     "label": "OPT_Art",
+     "rows": [
+      10
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Center View"
+    },
+    {
+     "id": "player_options#002",
+     "label": "OPT_Art",
+     "rows": [
+      10
+     ],
+     "kind": "label",
+     "col": 15,
+     "width": 2,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "On"
+    },
+    {
+     "id": "player_options#003",
+     "label": "OPT_Art",
+     "rows": [
+      10
+     ],
+     "kind": "label",
+     "col": 21,
+     "width": 3,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Off"
+    },
+    {
+     "id": "player_options#004",
+     "label": "OPT_Art",
+     "rows": [
+      12
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Hit Flashes"
+    },
+    {
+     "id": "player_options#005",
+     "label": "OPT_Art",
+     "rows": [
+      14
+     ],
+     "kind": "label",
+     "col": 2,
+     "width": 10,
+     "added": true,
+     "jp": "",
+     "us": "",
+     "en": "Rewards"
+    }
+   ]
+  },
+  "fieldsave": {
+      "note": "the field menu's sixth entry (field_save; ext/fieldsave.asm), a run in PM_MenuArt",
+      "start": "PM_MenuArt",
+      "end": "PM_MenuArt",
+      "charset": "script",
+      "file": "ext/partymenu.asm",
+      "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_save"},
+      "runs": [
+        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [11], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
+      ]
+    },
+    "battlemenu": {
    "note": "the battle's command window (battle_macros; ext/macros.asm), drawn by the engine, no stock text: each run is a label at `col` of its art row, in `width` cells. Auto-Combat is the stock Fight (たたかう), Command its Orders (めいれい), Retreat its Retreat (てったい); Macro picks one of the eight command sets",
    "start": "BM_Art",
    "end": "BM_ArtEnd",

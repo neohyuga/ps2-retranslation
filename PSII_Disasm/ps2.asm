@@ -684,12 +684,17 @@ loc_8D4:
 	movea.l	a2, a1
 	
 	; data of enemies in RAM
+	if player_options
+	jsr	(PO_Rewards).l	; EXP and meseta x1-3 (the saved Rewards setting)
+	nop
+	else
 	if double_rewards
 	jsr	(Fix_DoubleRewards).l	; EXP and meseta x2 (the Improvement's Doubler addendum)
 	nop
 	else
 	move.w	(a1)+, $C(a6)	; Experience point
 	move.w	(a1)+, $A(a6)	; Meseta
+	endif
 	endif
 	move.w	(a1)+, $1C(a6)	; ATTACK stat
 	move.w	(a1)+, $1E(a6)	; DEFENSE stat
@@ -4964,10 +4969,14 @@ loc_3308:
 	bset	#6, 3(a2)
 	bne.s	loc_3386
 	move.b	#SXFID_Sword, (sound_queue).w	; this is the generic sound when characters/enemies get hurt
+	if player_options
+	jsr	(PO_HurtTimer).l
+	else
 	if fast_battles
 	move.w	#$10, $30(a2)	; flash once (veo)
 	else
 	move.w	#$30, $30(a2)
+	endif
 	endif
 	addq.w	#1, ($FFFFCC06).w
 	if damage_popups
@@ -5468,10 +5477,14 @@ loc_382A:
 	moveq	#0, d6
 	bsr.w	Sprites_ChkCanMove
 	bne.s	CharSprites_ChkMoveDown
+	if player_options
+	jsr	(PO_SpeedUp).l
+	else
 	if fast_walking
 	move.w	#-2, $18(a0)
 	else
 	move.w	#-1, $18(a0)
+	endif
 	endif
 	bra.w	loc_38FC
 	
@@ -5485,10 +5498,14 @@ CharSprites_ChkMoveDown:
 	moveq	#1, d6
 	bsr.w	Sprites_ChkCanMove
 	bne.s	CharSprites_ChkMoveLeft
+	if player_options
+	jsr	(PO_SpeedDown).l
+	else
 	if fast_walking
 	move.w	#2, $18(a0)
 	else
 	move.w	#1, $18(a0)
+	endif
 	endif
 	bra.s	loc_38FC
 	
@@ -5509,10 +5526,14 @@ CharSprites_ChkMoveLeft:
 	move.w	#$40, (joypad_held).w
 	bra.s	loc_38F4
 loc_38C6:
+	if player_options
+	jsr	(PO_SpeedLeft).l
+	else
 	if fast_walking
 	move.w	#-2, $14(a0)
 	else
 	move.w	#-1, $14(a0)
+	endif
 	endif
 	bra.w	loc_38FC
 	
@@ -5525,10 +5546,14 @@ CharSprites_ChkMoveRight:
 	moveq	#3, d6
 	bsr.w	Sprites_ChkCanMove
 	bne.s	loc_38F4
+	if player_options
+	jsr	(PO_SpeedRight).l
+	else
 	if fast_walking
 	move.w	#2, $14(a0)
 	else
 	move.w	#1, $14(a0)
+	endif
 	endif
 	bra.s	loc_38FC
 loc_38F4:
@@ -5536,10 +5561,14 @@ loc_38F4:
 	rts
 	
 loc_38FC:
+	if player_options
+	jsr	(PO_StepFrames).l
+	else
 	if fast_walking
 	move.w	#7, $28(a0)		; 2 pixels a frame: 8 frames a tile (lory1990)
 	else
 	move.w	#$F, $28(a0)		; update character's position for 15 frames
+	endif
 	endif
 	if search_encounter_fix
 	jsr	(SearchEncounter_MarkMoved).l
@@ -5572,64 +5601,96 @@ loc_3956:
 	move.w	#0, ($FFFFF724).w
 	btst	#4, $FFFFF756.w
 	bne.s	loc_397A
+	if player_options
+	jsr	(PO_CamTop).l
+	else
 	if centered_camera
 	cmpi.w	#$108, $1E(a0)	; centred camera (EvilJagaGenius)
 	else
 	cmpi.w	#$C8, $1E(a0)
 	endif
+	endif
 	bhi.s	loc_3980
 	cmpi.w	#0, $2A(a0)
 	bne.s	loc_3980
 loc_397A:
+	if player_options
+	jsr	(PO_ScrollUp).l
+	else
 	if fast_walking
 	move.w	#-2, ($FFFFF724).w
 	else
 	move.w	#-1, ($FFFFF724).w
 	endif
+	endif
 loc_3980:
+	if player_options
+	jsr	(PO_CamBottom).l
+	else
 	if centered_camera
 	cmpi.w	#$108, $1E(a0)	; centred camera (EvilJagaGenius)
 	else
 	cmpi.w	#$118, $1E(a0)
 	endif
+	endif
 	bcs.s	loc_3996
 	cmpi.w	#3, $2A(a0)
 	bne.s	loc_3996
+	if player_options
+	jsr	(PO_ScrollDown).l
+	else
 	if fast_walking
 	move.w	#2, ($FFFFF724).w
 	else
 	move.w	#1, ($FFFFF724).w
 	endif
+	endif
 loc_3996:
 	btst	#6, $FFFFF756.w
 	bne.s	loc_39AE
+	if player_options
+	jsr	(PO_CamLeft).l
+	else
 	if centered_camera
 	cmpi.w	#$128, $20(a0)	; centred camera (EvilJagaGenius)
 	else
 	cmpi.w	#$D8, $20(a0)
 	endif
+	endif
 	bhi.s	loc_39B4
 	cmpi.w	#6, $2A(a0)
 	bne.s	loc_39B4
 loc_39AE:
+	if player_options
+	jsr	(PO_ScrollLeft).l
+	else
 	if fast_walking
 	move.w	#-2, ($FFFFF726).w
 	else
 	move.w	#-1, ($FFFFF726).w
 	endif
+	endif
 loc_39B4:
+	if player_options
+	jsr	(PO_CamRight).l
+	else
 	if centered_camera
 	cmpi.w	#$128, $20(a0)	; centred camera (EvilJagaGenius)
 	else
 	cmpi.w	#$168, $20(a0)
 	endif
+	endif
 	bcs.s	loc_39CA
 	cmpi.w	#9, $2A(a0)
 	bne.s	loc_39CA
+	if player_options
+	jsr	(PO_ScrollRight).l
+	else
 	if fast_walking
 	move.w	#2, ($FFFFF726).w
 	else
 	move.w	#1, ($FFFFF726).w
+	endif
 	endif
 loc_39CA:
 	bsr.w	loc_8BBA
@@ -12583,8 +12644,14 @@ loc_86A2:
 	moveq	#$3F, d5
 loc_86DA:
 	bsr.w	CheckGamePause
+	if player_options
+	jsr	(PO_FadeWait).l
+	nop
+	nop
+	else
 	move.b	#$18, (vblank_routine).w
 	bsr.w	WaitForVBlank
+	endif
 	movem.l	d5/a1-a3, -(sp)
 	lea	($FF6000).l, a1
 	moveq	#0, d1
@@ -12891,9 +12958,14 @@ loc_8A08:
 	
 	if battle_macros
 	jsr	(MAC_NewGame).l		; 32 bytes of it, then no macros (ext/macros.asm)
+	if player_options
+	jsr	(PO_NewGame).l		; the player options' defaults (ext/playeropts.asm)
+	nop
+	else
 	rept 4
 	nop
 	endm
+	endif
 	else
 	lea	(CopyrightString).l, a0
 	lea	$FFFFC6A0.w, a1
@@ -21232,10 +21304,14 @@ loc_DF38:
 	move.w	#WinID_ScriptMessageBig, (window_index).w
 	move.w	#$1839, (script_id).w
 	addq.w	#1, ($FFFFDE72).w
+	if player_options
+	jsr	(PO_AlarmTimer).l
+	else
 	if fast_walking
 	move.w	#$384, (demo_timer).w	; the Gaira alarm at half the time (lory1990)
 	else
 	move.w	#$708, (demo_timer).w
+	endif
 	endif
 	move.w	#6, (event_flags).w
 	lea	(character_data_buffer).w, a0
@@ -23260,8 +23336,13 @@ loc_F2A4:
 	tst.w	d2
 	beq.s	loc_F302	; Hmm... I don't think this can ever be 0, since at least 1 character must be alive to finish the battle
 	move.l	(enemy_data_buffer+$30).w, d0	; get EXP
+	if player_options
+	jsr	(PO_DivExp).l
+	nop
+	else
 	divu.w	d2, d0		; divide the EXP by the number of characters alive
 	andi.l	#$FFFF, d0
+	endif
 	addq.l	#1, d0
 	move.l	d0, (exp_points_buffer).w	; save the exp points got from enemies
 	lea	(party_member_id).w, a1
@@ -23768,7 +23849,7 @@ Win_PlayerMenu:
 	subq.w	#1, d1
 	bne.s	+
 	if battle_macros
-	move.w	#4, d0					; Items, Techniques, Status, Equip, Macro
+	move.w	#4+field_save, d0			; Items, Techniques, Status, Equip, Macro, Save
 	elseif party_menu_ps4
 	move.w	#3, d0
 	else
@@ -25134,6 +25215,12 @@ loc_10432:
 	beq.s	loc_10494
 	move.b	d1, (a0)
 	endif
+	if field_save
+	jsr	(FS_NameLetter).l	; wherever the window is on the plane
+	rept	27			; the stock block's 60 bytes
+	nop
+	endm
+	else
 	lea	(vdp_control_port).l, a2
 	lea	(vdp_data_port).l, a3
 	move.w	d1, d2
@@ -25152,6 +25239,7 @@ loc_10432:
 	move.b	(a4), d3
 	move.w	d3, (a3)
 	move	#$2500, sr
+	endif
 	tst.b	d1
 	beq.s	loc_10488
 loc_1047A:
