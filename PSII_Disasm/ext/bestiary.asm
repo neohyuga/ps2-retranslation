@@ -12,7 +12,8 @@
 ;
 ; Windows: the details under the list on the stack (the list takes the input),
 ; redrawn in place, as the macros' view is (ext/macros.asm). Up and down move
-; the cursor; left and right turn the page. Art in the technique lists' and the
+; the cursor; left and right turn the page; C shows the enemy's picture, which
+; the port draws (climatrol/picture.c), and C or B puts it away. Art in the technique lists' and the
 ; shops' item list's buffers, never up with these; put back from ROM on
 ; closing. State in the macro editor's variables, never up with these either.
 ; =============================================================================
@@ -31,6 +32,7 @@ BSP_NEW		= BS_PORT+$A		; write: a new game
 BSP_SELECT	= BS_PORT+$C		; write an ID; read: how many defeated
 BSP_NTH		= BS_PORT+$E		; write n; read: the ID of the nth enemy met (from 0)
 BSP_TOTAL	= BS_PORT+$10		; read: how many enemies have been met
+BSP_PICTURE	= BS_PORT+$12		; write: draw this enemy's picture (0: none); read it back
 
 BS_ID_LIST	= $7E
 BS_ID_VIEW	= $7F
@@ -99,6 +101,7 @@ BS_Open:
 	clr.w	(BS_ROW).w
 	clr.w	(BS_CHOICE).w
 	clr.w	(BS_FOCUS).w
+	move.w	#0, (BSP_PICTURE).l
 	move.l	#(BS_ID_VIEW<<16)|BS_ID_LIST, (window_index).w
 	move.w	#2, (event_routine).w
 	rts
@@ -107,6 +110,7 @@ BS_Leave:				; B: the art back, the windows closed
 	tst.w	(BS_CHOICE).w
 	bpl.s	+
 	movem.l	d0/a0-a1, -(sp)
+	move.w	#0, (BSP_PICTURE).l
 	lea	(BS_LIST_ART).w, a1
 	move.w	#BS_W*BS_H, d0
 	jsr	(PM_ForgetRuns).l
@@ -163,10 +167,29 @@ BS_Done:
 BS_Input:
 	move.b	(joypad_pressed).w, d0
 	btst	#Button_B, d0
+	beq.s	++
+	tst.w	(BSP_PICTURE).l
 	beq.s	+
+	bra.w	BS_PicHide
++
 	move.w	#-1, (BS_CHOICE).w
 	move.b	#SXFID_Selection, (sound_queue).w
 	clr.w	(window_index_saved).w
+	rts
++
+	btst	#Button_C, d0
+	beq.s	++
+	tst.w	(BSP_PICTURE).l
+	bne.w	BS_PicHide
+	bsr.w	BS_CursorObj
+	moveq	#0, d0
+	move.b	$32(a0), d0
+	bsr.w	BS_RowID
+	tst.w	d0
+	beq.s	+
+	move.w	d0, (BSP_PICTURE).l
+	move.b	#SXFID_Selection, (sound_queue).w
++
 	rts
 +
 	moveq	#-1, d2
@@ -208,6 +231,7 @@ BS_Input:
 	moveq	#0, d0
 	move.b	$32(a0), d0
 	move.w	d0, (BS_ROW).w
+	bsr.w	BS_PicFollow
 	move.w	#BS_ID_LIST, (BS_FOCUS).w
 	move.l	#(((6<<8)|BS_ID_LIST)<<16)|(6<<8)|BS_ID_VIEW, (window_index).w
 	rts
@@ -218,8 +242,24 @@ BS_Moved:
 	cmp.w	(BS_ROW).w, d0
 	beq.w	BS_Done
 	move.w	d0, (BS_ROW).w
+	bsr.w	BS_PicFollow
 	move.w	#BS_ID_LIST, (BS_FOCUS).w
 	move.w	#(6<<8)|BS_ID_VIEW, (window_index).w
+	rts
+
+; The picture, if one is up, follows the cursor to row BS_ROW.
+BS_PicFollow:
+	tst.w	(BSP_PICTURE).l
+	beq.s	+
+	move.w	(BS_ROW).w, d0
+	bsr.w	BS_RowID
+	move.w	d0, (BSP_PICTURE).l
++
+	rts
+
+BS_PicHide:
+	move.w	#0, (BSP_PICTURE).l
+	move.b	#SXFID_Selection, (sound_queue).w
 	rts
 
 ; a0 = the list's cursor (the top window's).
