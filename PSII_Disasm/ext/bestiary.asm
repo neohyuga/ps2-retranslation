@@ -13,7 +13,8 @@
 ; Windows: the details under the list on the stack (the list takes the input),
 ; redrawn in place, as the macros' view is (ext/macros.asm). Up and down move
 ; the cursor; left and right turn the page; C shows the enemy's picture, which
-; the port draws (climatrol/picture.c), and C or B puts it away. Art in the technique lists' and the
+; the port draws (climatrol/picture.c), and C or B puts it away. With it up,
+; left and right choose its animation (idle, attack, technique). Art in the technique lists' and the
 ; shops' item list's buffers, never up with these; put back from ROM on
 ; closing. State in the macro editor's variables, never up with these either.
 ; =============================================================================
@@ -33,6 +34,7 @@ BSP_SELECT	= BS_PORT+$C		; write an ID; read: how many defeated
 BSP_NTH		= BS_PORT+$E		; write n; read: the ID of the nth enemy met (from 0)
 BSP_TOTAL	= BS_PORT+$10		; read: how many enemies have been met
 BSP_PICTURE	= BS_PORT+$12		; write: draw this enemy's picture (0: none); read it back
+BSP_ANIM	= BS_PORT+$14		; write 1 or -1: the next or previous animation
 
 BS_ID_LIST	= $7E
 BS_ID_VIEW	= $7F
@@ -192,6 +194,19 @@ BS_Input:
 +
 	rts
 +
+	tst.w	(BSP_PICTURE).l
+	beq.s	++
+	moveq	#-1, d2			; a picture up: its animations
+	btst	#ButtonLeft, d0
+	bne.s	+
+	moveq	#1, d2
+	btst	#ButtonRight, d0
+	beq.w	BS_Moved
++
+	move.w	d2, (BSP_ANIM).l
+	move.b	#SXFID_Selection, (sound_queue).w
+	rts
++
 	moveq	#-1, d2
 	btst	#ButtonLeft, d0
 	bne.s	+
@@ -201,7 +216,7 @@ BS_Input:
 +
 	move.w	(BSP_TOTAL).l, d0	; the pages, round and round
 	cmpi.w	#BS_ROWS+1, d0
-	bcs.s	BS_Done
+	bcs.w	BS_Done
 	subq.w	#1, d0
 	ext.l	d0
 	divu.w	#BS_ROWS, d0		; the last page
