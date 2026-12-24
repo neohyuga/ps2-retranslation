@@ -300,8 +300,14 @@ SH_Mark:
 	bsr.w	SH_Record3
 	bsr.w	SH_Evaluate		; d4 attack, d5 defense then
 	move.w	$1C(a1), d1		; attack now
+	if player_options
+	move.l	(sp), d0		; the item
+	bsr.w	SH_Stat
+	beq.s	+
+	else
 	cmpi.w	#SH_ARMOR, (building_index).w
 	bne.s	+
+	endif
 	move.w	$1E(a1), d1		; defense
 	move.w	d5, d4
 +
@@ -493,6 +499,34 @@ SH_Evaluate:
 	movem.l	(sp)+, d1-d2
 	rts
 
+	if player_options
+; d0 = an item: Z set if it is compared by attack, clear by defense - the
+; shop's stat in the weapon and armor shops, else attack for a weapon (an item
+; with an attack value).
+SH_Stat:
+	cmpi.b	#ScreenID_Building, (game_screen).w
+	bne.s	SHS_item
+	cmpi.w	#SH_ARMOR, (building_index).w
+	beq.s	SHS_defense
+	cmpi.w	#SH_WEAPONS, (building_index).w
+	bne.s	SHS_item
+	ori.b	#4, ccr
+	rts
+SHS_defense:
+	andi.b	#$FB, ccr
+	rts
+SHS_item:
+	movem.l	d0/a0, -(sp)
+	andi.w	#$7F, d0
+	lsl.w	#4, d0
+	lea	(InventoryData+$E).l, a0
+	tst.b	(a0,d0.w)
+	seq	d0			; $FF: no attack value
+	tst.b	d0			; Z set: it has one
+	movem.l	(sp)+, d0/a0
+	rts
+	endif
+
 ; d0 = a one-handed item, a1 = the character's record: d1 = the hand to
 ; compare it in, 2 right or 3 left. First the hands that hold nothing or the
 ; shop's kind of thing (an item with an attack value is a weapon), then any;
@@ -504,8 +538,13 @@ SH_Hand:
 	lea	(InventoryData+$E).l, a0
 	moveq	#0, d5			; the stat: attack
 	moveq	#2, d6			; the hand tried first
+	if player_options
+	bsr.w	SH_Stat
+	beq.s	+
+	else
 	cmpi.w	#SH_ARMOR, (building_index).w
 	bne.s	+
+	endif
 	moveq	#1, d5			; defense
 	moveq	#3, d6
 +

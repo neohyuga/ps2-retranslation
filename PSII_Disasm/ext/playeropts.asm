@@ -235,9 +235,10 @@ PO_SetOnOff:
 
 ; loc_F96C: an item's name (as WT_LoopA3: a3 = its record, a1 = the art, d3 =
 ; the row). In a character's inventory (a2 = the item's byte, past the record's
-; count at $27) equipment that character can wear and has not got on is a yellow
-; run; in the weapon and armor shops' list, equipment that would raise the
-; shop's stat for someone in the party (an up mark in "Can equip").
+; count at $27) equipment that would be an upgrade for that character (attack
+; for a weapon, defense for the rest) is a yellow run; in the weapon and armor
+; shops' list, one that would raise the shop's stat for someone in the party
+; (an up mark in "Can equip").
 PO_ItemName:
 	tst.w	d3
 	beq.w	PO_ItemPlain		; the row above the letters holds no run
@@ -261,8 +262,11 @@ PO_ItemName:
 	lsr.w	#6, d3			; the character
 	moveq	#$7F, d0
 	and.b	(a2), d0
-	jsr	(SH_CanEquip).l
-	beq.s	+
+	movem.l	d1-d7/a0-a6, -(sp)
+	jsr	(SH_Mark).l		; d2 = 2: an upgrade
+	cmpi.w	#2, d2
+	movem.l	(sp)+, d1-d7/a0-a6
+	bne.s	+
 PO_ItemYellow:
 	movem.l	(sp)+, d0/d3
 	movem.l	d0/d3-d7/a0, -(sp)
