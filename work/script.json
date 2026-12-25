@@ -6136,7 +6136,7 @@
    "start": "PM_MenuArt", "end": "PM_MesetaLayout", "charset": "script", "file": "ext/partymenu.asm",
    "static_art": {"label": "PM_MenuArt", "width": 9, "option": "bestiary"},
    "runs": [
-    {"id": "bestiary#000", "label": "PM_MenuArt", "rows": [13], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Bestiary"}
+    {"id": "bestiary#000", "label": "PM_MenuArt", "rows": [15], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Bestiary"}
    ]
   },
   "fieldsave": {
@@ -6150,7 +6150,15 @@
         {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [11], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
       ]
     },
-    "battlemenu": {
+    "fieldmap": {
+   "note": "the field menu's seventh entry (field_map; ext/fieldmap.asm), a run in PM_MenuArt",
+   "start": "PM_MenuArt", "end": "PM_MenuArt", "charset": "script", "file": "ext/partymenu.asm",
+   "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_map"},
+   "runs": [
+    {"id": "fieldmap#000", "label": "PM_MenuArt", "rows": [13], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Map"}
+   ]
+  },
+  "battlemenu": {
    "note": "the battle's command window (battle_macros; ext/macros.asm), drawn by the engine, no stock text: each run is a label at `col` of its art row, in `width` cells. Auto-Combat is the stock Fight (たたかう), Command its Orders (めいれい), Retreat its Retreat (てったい); Macro picks one of the eight command sets",
    "start": "BM_Art",
    "end": "BM_ArtEnd",

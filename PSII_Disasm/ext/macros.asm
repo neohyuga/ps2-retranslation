@@ -339,8 +339,15 @@ BM_Retreat:
 ; ---------------------------------------------------------------------------
 MAC_MenuEntry:
 	move.w	($FFFFDE80).w, d0
+	if field_map
+	cmpi.w	#6, d0			; the seventh, Map (ext/fieldmap.asm)
+	bne.s	+
+	addq.l	#4, sp
+	jmp	(FM_MenuEntry).l
++
+	endif
 	if bestiary
-	cmpi.w	#6, d0			; the seventh, Bestiary (ext/bestiary.asm)
+	cmpi.w	#6+field_map, d0	; then Bestiary (ext/bestiary.asm)
 	bne.s	+
 	addq.l	#4, sp
 	jmp	(BS_MenuEntry).l

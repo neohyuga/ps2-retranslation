@@ -174,6 +174,11 @@ field_save = 1
 ; beside the save. Needs field_save and battle_macros.
 bestiary = 1
 
+; A Map entry in the field menu, below Save: the menu closes and the port shows
+; the dungeon's map (ext/fieldmap.asm; climatrol/map.c). Needs field_save,
+; bestiary and battle_macros.
+field_map = 1
+
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but
 ; its script and name changes, reproduced from its IPS against Rev A.
