@@ -23885,7 +23885,7 @@ Win_PlayerMenu:
 	subq.w	#1, d1
 	bne.s	+
 	if battle_macros
-	move.w	#4+field_save+field_map+bestiary+field_stats, d0	; Items, Techniques, Status, Equip, Macro, Map ... Save
+	move.w	#4+field_save+field_map+bestiary+field_stats+field_music, d0	; Items, Techniques, Status, Equip, Macro, Map ... Save
 	elseif party_menu_ps4
 	move.w	#3, d0
 	else

@@ -6147,7 +6147,7 @@
       "file": "ext/partymenu.asm",
       "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_save"},
       "runs": [
-        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [17], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
+        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [19], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
       ]
     },
     "fieldmap": {
@@ -6164,6 +6164,14 @@
    "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_stats"},
    "runs": [
     {"id": "fieldstats#000", "label": "PM_MenuArt", "rows": [15], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Stats"}
+   ]
+  },
+  "fieldmusic": {
+   "note": "the field menu's ninth entry (field_music; ext/fieldmusic.asm), a run in PM_MenuArt",
+   "start": "PM_MenuArt", "end": "PM_MenuArt", "charset": "script", "file": "ext/partymenu.asm",
+   "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_music"},
+   "runs": [
+    {"id": "fieldmusic#000", "label": "PM_MenuArt", "rows": [17], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Music"}
    ]
   },
   "battlemenu": {

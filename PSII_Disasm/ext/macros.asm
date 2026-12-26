@@ -349,6 +349,13 @@ MAC_MenuEntry:
 	jmp	(ST_MenuEntry).l
 +
 	endif
+	if field_music
+	cmpi.w	#5+field_map+bestiary+field_stats, d0	; then Music (ext/fieldmusic.asm)
+	bne.s	+
+	addq.l	#4, sp
+	jmp	(FMU_MenuEntry).l
++
+	endif
 	if field_map
 	cmpi.w	#5, d0			; the sixth, Map (ext/fieldmap.asm)
 	bne.s	+
@@ -364,7 +371,7 @@ MAC_MenuEntry:
 +
 	endif
 	if field_save
-	cmpi.w	#5+field_map+bestiary+field_stats, d0	; Save, the last (ext/fieldsave.asm)
+	cmpi.w	#5+field_map+bestiary+field_stats+field_music, d0	; Save, the last (ext/fieldsave.asm)
 	bne.s	MAC_NotSave
 	addq.l	#4, sp
 	jmp	(FS_MenuEntry).l

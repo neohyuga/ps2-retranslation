@@ -26,6 +26,7 @@
 	include	"ext/bestiary.asm"
 	include	"ext/fieldmap.asm"
 	include	"ext/fieldstats.asm"
+	include	"ext/fieldmusic.asm"
 	include	"ext/lefthand.asm"
 	include	"ext/playeropts.asm"
 	if vwf_windows

@@ -184,6 +184,10 @@ field_map = 1
 ; port counts and draws. Needs field_map and search_encounter_fix.
 field_stats = 1
 
+; A Music entry in the field menu, below Stats: the port's window to change the
+; music pack (ext/fieldmusic.asm; climatrol/musicscreen.c). Needs field_stats.
+field_music = 1
+
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but
 ; its script and name changes, reproduced from its IPS against Rev A.
