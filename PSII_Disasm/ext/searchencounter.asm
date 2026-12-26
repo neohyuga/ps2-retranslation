@@ -6,6 +6,9 @@
 
 	if search_encounter_fix
 SearchEncounter_MarkMoved:
+	if field_stats
+	move.w	#1, (ST_STEP).l		; a tile started (ext/fieldstats.asm)
+	endif
 	ori.w	#1, ($FFFFCB0A).w
 	rts
 

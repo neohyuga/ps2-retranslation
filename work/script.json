@@ -6136,26 +6136,34 @@
    "start": "PM_MenuArt", "end": "PM_MesetaLayout", "charset": "script", "file": "ext/partymenu.asm",
    "static_art": {"label": "PM_MenuArt", "width": 9, "option": "bestiary"},
    "runs": [
-    {"id": "bestiary#000", "label": "PM_MenuArt", "rows": [15], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Bestiary"}
+    {"id": "bestiary#000", "label": "PM_MenuArt", "rows": [13], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Bestiary"}
    ]
   },
   "fieldsave": {
-      "note": "the field menu's sixth entry (field_save; ext/fieldsave.asm), a run in PM_MenuArt",
+      "note": "the field menu's last entry (field_save; ext/fieldsave.asm), a run in PM_MenuArt",
       "start": "PM_MenuArt",
       "end": "PM_MenuArt",
       "charset": "script",
       "file": "ext/partymenu.asm",
       "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_save"},
       "runs": [
-        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [11], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
+        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [17], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
       ]
     },
     "fieldmap": {
-   "note": "the field menu's seventh entry (field_map; ext/fieldmap.asm), a run in PM_MenuArt",
+   "note": "the field menu's sixth entry (field_map; ext/fieldmap.asm), a run in PM_MenuArt",
    "start": "PM_MenuArt", "end": "PM_MenuArt", "charset": "script", "file": "ext/partymenu.asm",
    "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_map"},
    "runs": [
-    {"id": "fieldmap#000", "label": "PM_MenuArt", "rows": [13], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Map"}
+    {"id": "fieldmap#000", "label": "PM_MenuArt", "rows": [11], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Map"}
+   ]
+  },
+  "fieldstats": {
+   "note": "the field menu's eighth entry (field_stats; ext/fieldstats.asm), a run in PM_MenuArt",
+   "start": "PM_MenuArt", "end": "PM_MenuArt", "charset": "script", "file": "ext/partymenu.asm",
+   "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_stats"},
+   "runs": [
+    {"id": "fieldstats#000", "label": "PM_MenuArt", "rows": [15], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Stats"}
    ]
   },
   "battlemenu": {

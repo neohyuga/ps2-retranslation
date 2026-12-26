@@ -1,5 +1,5 @@
 ; =============================================================================
-; field_save: a sixth field-menu entry, Save, on the map.
+; field_save: the last field-menu entry, Save, on the map.
 ;
 ; The game's own slot window and Data Memory messages: "Which number shall I
 ; save them under?", the four slots (B back to the menu), for a used slot the

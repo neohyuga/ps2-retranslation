@@ -1,5 +1,5 @@
 ; =============================================================================
-; field_map: a field-menu entry, Map, below Save, on the map.
+; field_map: a field-menu entry, Map, below Macro, on the map.
 ;
 ; The port draws the dungeon's map itself (climatrol/map.c): the entry closes
 ; the menu and asks for it through a word register. On other hardware the

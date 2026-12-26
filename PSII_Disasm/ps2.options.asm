@@ -164,20 +164,25 @@ swing_streak_fix = 1
 ; fast_battles build. Needs those three, field_options and double_rewards = 0.
 player_options = 1
 
-; A Save entry in the field menu, below Macro: the game's own slot window and
+; A Save entry at the bottom of the field menu: the game's own slot window and
 ; Data Memory messages, on the map (ext/fieldsave.asm). Continue puts the party
 ; back where it stood. Needs battle_macros.
 field_save = 1
 
-; A Bestiary entry in the field menu, below Save: the enemies met, their stats
+; A Bestiary entry in the field menu, below Map: the enemies met, their stats
 ; and how many were defeated (ext/bestiary.asm). The port keeps the counts
 ; beside the save. Needs field_save and battle_macros.
 bestiary = 1
 
-; A Map entry in the field menu, below Save: the menu closes and the port shows
+; A Map entry in the field menu, below Macro: the menu closes and the port shows
 ; the dungeon's map (ext/fieldmap.asm; climatrol/map.c). Needs field_save,
 ; bestiary and battle_macros.
 field_map = 1
+
+; A Stats entry in the field menu, below Bestiary, and the reports it is made
+; from: battles, steps, meseta won (ext/fieldstats.asm; climatrol/stats.c). The
+; port counts and draws. Needs field_map and search_encounter_fix.
+field_stats = 1
 
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but

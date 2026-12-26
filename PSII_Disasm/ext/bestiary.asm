@@ -1,5 +1,5 @@
 ; =============================================================================
-; bestiary: a seventh field-menu entry, Bestiary, on the map: the enemies the
+; bestiary: a field-menu entry, Bestiary, below Map, on the map: the enemies the
 ; party has met in this save slot, ten a page, with the highlighted one's stats
 ; and how many of it have been defeated.
 ;

@@ -190,6 +190,9 @@ BM_BattleStart:
 	clr.w	(BM_LAST).w
 	clr.w	(MAC_EDIT).w
 	move.w	#-1, (BM_CHOICE).w
+	if field_stats
+	move.w	#ST_ENTERED, (ST_EVENT).l	; every battle starts here
+	endif
 	rts
 
 ; ---------------------------------------------------------------------------
@@ -339,22 +342,29 @@ BM_Retreat:
 ; ---------------------------------------------------------------------------
 MAC_MenuEntry:
 	move.w	($FFFFDE80).w, d0
+	if field_stats
+	cmpi.w	#5+field_map+bestiary, d0	; then Stats (ext/fieldstats.asm)
+	bne.s	+
+	addq.l	#4, sp
+	jmp	(ST_MenuEntry).l
++
+	endif
 	if field_map
-	cmpi.w	#6, d0			; the seventh, Map (ext/fieldmap.asm)
+	cmpi.w	#5, d0			; the sixth, Map (ext/fieldmap.asm)
 	bne.s	+
 	addq.l	#4, sp
 	jmp	(FM_MenuEntry).l
 +
 	endif
 	if bestiary
-	cmpi.w	#6+field_map, d0	; then Bestiary (ext/bestiary.asm)
+	cmpi.w	#5+field_map, d0	; then Bestiary (ext/bestiary.asm)
 	bne.s	+
 	addq.l	#4, sp
 	jmp	(BS_MenuEntry).l
 +
 	endif
 	if field_save
-	cmpi.w	#5, d0			; the sixth, Save (ext/fieldsave.asm)
+	cmpi.w	#5+field_map+bestiary+field_stats, d0	; Save, the last (ext/fieldsave.asm)
 	bne.s	MAC_NotSave
 	addq.l	#4, sp
 	jmp	(FS_MenuEntry).l

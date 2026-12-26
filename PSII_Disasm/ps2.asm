@@ -23225,7 +23225,11 @@ loc_F134:
 	move.w	#0, (fight_active_flag).w
 	move.w	#0, (fight_interrupted_flag).w
 	addq.w	#4, (event_routine).w
+	if field_stats
+	jsr	(STH_Won).l		; ext/fieldstats.asm
+	else
 	move.w	#$1E, $FFFFCC94.w
+	endif
 	cmpi.w	#$100, (enemy_data_buffer).w
 	bne.s	loc_F186			; Branch if not Neifirst boss battle
 	move.b	#$87, $FFFFF640.w
@@ -23320,7 +23324,11 @@ loc_F24E:
 	move.b	#ScreenID_Level, (game_screen).w
 	bra.w	RestoreCharDataAfterBattle
 loc_F266:
+	if field_stats
+	jsr	(STH_Lost).l
+	else
 	move.b	#ScreenID_Sega, (game_screen).w
+	endif
 	bra.w	RestoreCharDataAfterBattle
 loc_F270:
 	tst.w	$FFFFCC94.w
@@ -23389,7 +23397,11 @@ loc_F308:
 	add.l	d0, (money_owned).w			; add it to your money
 	endif
 	move.l	d0, (meseta_value).w		; move it so that it's displayed later in the victory message
+	if field_stats
+	jsr	(STH_Reward).l		; d0 = the meseta won
+	else
 	move.w	#0, ($FFFFC602).w
+	endif
 	addq.w	#1, (event_routine).w
 	bra.w	RestoreCharDataAfterBattle
 	
@@ -23535,7 +23547,11 @@ Run_EventIndex_TryRun:
 	rts
 	
 Run_EventIndex_RunSuccessful:
+	if field_stats
+	jsr	(STH_Retreated).l
+	else
 	move.b	#ScreenID_Level, (game_screen).w	; exit battle screen
+	endif
 	bra.w	RestoreCharDataAfterBattle
 
 Run_EventIndex_RunFailed:
@@ -23869,7 +23885,7 @@ Win_PlayerMenu:
 	subq.w	#1, d1
 	bne.s	+
 	if battle_macros
-	move.w	#4+field_save+field_map+bestiary, d0	; Items, Techniques, Status, Equip, Macro, Save, Map
+	move.w	#4+field_save+field_map+bestiary+field_stats, d0	; Items, Techniques, Status, Equip, Macro, Map ... Save
 	elseif party_menu_ps4
 	move.w	#3, d0
 	else
