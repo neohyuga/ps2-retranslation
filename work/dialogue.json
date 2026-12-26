@@ -1203,6 +1203,18 @@
    "hex": "bb002d38002d370032333800343337372d263029c12a3336003d3339003833002b252d320025323d0031333629c330293a29303744c4"
   },
   {
+   "id": "Script_DataMemory_Load",
+   "ids": [
+    "030E"
+   ],
+   "bank": "DataMemory",
+   "added": true,
+   "jp": "",
+   "window": "dialogue",
+   "us": "",
+   "en": "Unsaved progress will be lost.{BR}Load this game?{C5}"
+  },
+  {
    "id": "loc_19655",
    "ids": [
     "0401"

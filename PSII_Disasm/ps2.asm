@@ -20281,6 +20281,7 @@ loc_D3B6:
 	beq.s	loc_D412
 	move.w	$FFFFDEBC.w, d0
 	bsr.w	LoadSavedData
+Continue_Arrive:				; (also the field menu's Load, ext/fieldload.asm)
 	move.w	#BuildingID_DataMemory, (building_index).w
 	move.w	#9, (portrait_index).w
 	move.w	$FFFFC65C.w, $FFFFF766.w
@@ -23885,7 +23886,7 @@ Win_PlayerMenu:
 	subq.w	#1, d1
 	bne.s	+
 	if battle_macros
-	move.w	#4+field_save+field_map+bestiary+field_stats+field_music, d0	; Items, Techniques, Status, Equip, Macro, Map ... Save
+	move.w	#4+field_save+field_map+bestiary+field_stats+field_music+field_load, d0	; Items, Techniques, Status, Equip, Macro, Map ... Save
 	elseif party_menu_ps4
 	move.w	#3, d0
 	else

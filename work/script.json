@@ -6147,9 +6147,17 @@
       "file": "ext/partymenu.asm",
       "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_save"},
       "runs": [
-        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [19], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
+        {"id": "fieldsave#000", "label": "PM_MenuArt", "rows": [21], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Save"}
       ]
     },
+  "fieldload": {
+   "note": "the field menu's tenth entry (field_load; ext/fieldload.asm), a run in PM_MenuArt",
+   "start": "PM_MenuArt", "end": "PM_MenuArt", "charset": "script", "file": "ext/partymenu.asm",
+   "static_art": {"label": "PM_MenuArt", "width": 9, "option": "field_load"},
+   "runs": [
+    {"id": "fieldload#000", "label": "PM_MenuArt", "rows": [19], "kind": "label", "col": 2, "width": 7, "added": true, "jp": "", "us": "", "en": "Load"}
+   ]
+  },
     "fieldmap": {
    "note": "the field menu's sixth entry (field_map; ext/fieldmap.asm), a run in PM_MenuArt",
    "start": "PM_MenuArt", "end": "PM_MenuArt", "charset": "script", "file": "ext/partymenu.asm",

@@ -188,6 +188,10 @@ field_stats = 1
 ; music pack (ext/fieldmusic.asm; climatrol/musicscreen.c). Needs field_stats.
 field_music = 1
 
+; A Load entry in the field menu, above Save: load a save from the map, arriving
+; as Continue does (ext/fieldload.asm). Needs field_save.
+field_load = 1
+
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but
 ; its script and name changes, reproduced from its IPS against Rev A.

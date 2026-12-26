@@ -1478,9 +1478,13 @@ PM_StatusEntry:
 PM_MenuLayout:				; size bytes: width + 1, height - 1
 	dc.b	$40, $82
 	dc.l	PM_MenuArt
-	dc.b	PM_MENU_W+1, $09+2*battle_macros+2*field_save+2*field_map+2*bestiary+2*field_stats+2*field_music	; (fifth: Macro ... last: Save)
+	dc.b	PM_MENU_W+1, $09+2*battle_macros+2*field_save+2*field_map+2*bestiary+2*field_stats+2*field_music+2*field_load	; (fifth: Macro ... last: Save)
 PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
+	if field_load				; the eleventh row reaches it: under the party
+	dc.w	$4000|(25<<7)|(PM_PANEL_COL*2)	; panel instead
+	else
 	dc.w	$4000|(25<<7)|(1*2)
+	endif
 	dc.l	(window_art_buffer&$FFFFFF)+WinArt_Meseta-DynamicWindowsStart
 	dc.b	$0C, $02
 
@@ -1490,7 +1494,7 @@ PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
 PM_MENU_W	= 2+7
 PM_MenuArt:				; $26 the blank tile
 	border PM_MENU_W, $B9
-	rept	4+battle_macros+field_save+field_map+bestiary+field_stats+field_music
+	rept	4+battle_macros+field_save+field_map+bestiary+field_stats+field_music+field_load
 	dc.b	$B4, $B5
 	rept	PM_MENU_W-2
 	dc.b	$26

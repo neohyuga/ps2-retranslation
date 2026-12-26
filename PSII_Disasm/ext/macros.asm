@@ -370,8 +370,15 @@ MAC_MenuEntry:
 	jmp	(BS_MenuEntry).l
 +
 	endif
+	if field_load
+	cmpi.w	#5+field_map+bestiary+field_stats+field_music, d0	; then Load (ext/fieldload.asm)
+	bne.s	+
+	addq.l	#4, sp
+	jmp	(FL_MenuEntry).l
++
+	endif
 	if field_save
-	cmpi.w	#5+field_map+bestiary+field_stats+field_music, d0	; Save, the last (ext/fieldsave.asm)
+	cmpi.w	#5+field_map+bestiary+field_stats+field_music+field_load, d0	; Save, the last (ext/fieldsave.asm)
 	bne.s	MAC_NotSave
 	addq.l	#4, sp
 	jmp	(FS_MenuEntry).l

@@ -62,6 +62,7 @@ FS_Slots:
 FS_Picked:
 	tst.w	(event_routine_sub).w
 	beq.s	+
+FS_SlotsBack:					; (also Load's, ext/fieldload.asm)
 	clr.w	(event_routine_sub).w		; B: back to the menu
 	move.w	#$8002, (window_index).w	; the slots and the message
 	move.w	#WinID_PlayerMenu, (window_index_saved).w

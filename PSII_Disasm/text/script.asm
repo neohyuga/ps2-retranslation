@@ -535,6 +535,9 @@ Script_DataMemory:
 	scriptofs	loc_195EC, loc_195D8			; $B
 	scriptofs	loc_195FE, loc_195EC			; $C
 	scriptofs	loc_19614, loc_195FE			; $D
+	if field_load
+	scriptofs	Script_DataMemory_Load, loc_19614	; $E
+	endif
 	
 loc_19453:
 	dc.b	"Welcome to Data Memory."
@@ -601,6 +604,14 @@ loc_19614:
 	dc.b	$BB
 	dc.b	" can't go up any more levels."
 	dc.b	$C4
+
+	if field_load
+Script_DataMemory_Load:
+	dc.b	"Unsaved progress will be lost."
+	dc.b	$C1
+	dc.b	"Load this game?"
+	dc.b	$C5
+	endif
 ; ---------------------------------------------------------------------------------
 
 	even
