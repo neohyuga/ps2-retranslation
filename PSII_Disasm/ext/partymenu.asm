@@ -1481,7 +1481,7 @@ PM_MenuLayout:				; size bytes: width + 1, height - 1
 	dc.b	PM_MENU_W+1, $09+2*battle_macros+2*field_save+2*field_map+2*bestiary+2*field_stats+2*field_music+2*field_load	; (fifth: Macro ... last: Save)
 PM_MesetaLayout:			; columns 1-12, rows 25-27: the bottom left, as PS IV's
 	if field_load				; the eleventh row reaches it: under the party
-	dc.w	$4000|(25<<7)|(PM_PANEL_COL*2)	; panel instead
+	dc.w	$4000|(25<<7)|((PM_PANEL_COL-1)*2)	; panel instead: one cell wider than it
 	else
 	dc.w	$4000|(25<<7)|(1*2)
 	endif
