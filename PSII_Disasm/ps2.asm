@@ -7161,7 +7161,11 @@ loc_4946:
 	move.l	a1, ($FFFFF72E).w
 	move.w	#1, $22(a0)
 	move.w	#0, $2C(a0)
+	if scooter_music
+	jsr	(Fix_ScooterSound).l	; after the map's music, not over it
+	else
 	move.b	#$D8, (sound_queue).w
+	endif
 loc_4968:
 	rts
 ; ------------------------------------------------------

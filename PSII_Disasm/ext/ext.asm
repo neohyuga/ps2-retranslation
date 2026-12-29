@@ -30,6 +30,7 @@
 	include	"ext/fieldload.asm"
 	include	"ext/lefthand.asm"
 	include	"ext/playeropts.asm"
+	include	"ext/scootermusic.asm"
 	if vwf_windows
 	include	"ext/wtstatic.asm"
 	endif

@@ -192,6 +192,10 @@ field_music = 1
 ; as Continue does (ext/fieldload.asm). Needs field_save.
 field_load = 1
 
+; Riding the Jet Scooter when a map loads, its sound waits until the map's music
+; has started instead of replacing it in the one-byte queue (ext/scootermusic.asm).
+scooter_music = 1
+
 ; ---------------------------------------------------------------------------
 ; FlamePurge's "Phantasy Star II Improvement" v4.5 (2024-10-21), everything but
 ; its script and name changes, reproduced from its IPS against Rev A.
